@@ -39,7 +39,7 @@ All **On Send** webhook responses contain the following attributes:
 
 <ResponseField name="errorCode" type="string (enum)">
   Error identifier code. Present **only in specific error cases**.
-  Possible values: `"SHADOW_BAN"`, `"GROUP_SUSPENDED"`, `"NEW_CHAT_MESSAGES_CAPPED"` and `"REACHOUT_TIMELOCKED"`
+  Possible values: `"SHADOW_BAN"`, `"GROUP_SUSPENDED"`, `"NEW_CHAT_MESSAGES_CAPPED"`, `"REACHOUT_TIMELOCKED"`, `"GROUP_STATUS_NOT_PARTICIPANT"`, `"GROUP_STATUS_ADMIN_ONLY"` and `"GROUP_STATUS_REJECTED"`
 </ResponseField>
 
 ---
@@ -105,7 +105,19 @@ When an error occurs during sending, the response includes the `error` field wit
     Your account does not have permission to send this message.
   </Accordion>
   <Accordion title="You can't message this group as you don't have permission">
-    You do not have permission to send messages in this group.
+    You do not have permission to send messages in this group. This happens when the instance was removed from the group or has no permission in it. There is no `errorCode` in this case.
+  </Accordion>
+  <Accordion title="you can't post a status in this group as this instance is not a member">
+    Group status: the instance is not a participant of the group.
+    When this error occurs, the `errorCode` field is sent with the value `"GROUP_STATUS_NOT_PARTICIPANT"`
+  </Accordion>
+  <Accordion title="you can't post a status in this group as only admins can send messages">
+    Group status: the group only allows messages from admins and the instance is not an admin.
+    When this error occurs, the `errorCode` field is sent with the value `"GROUP_STATUS_ADMIN_ONLY"`
+  </Accordion>
+  <Accordion title="WhatsApp rejected publishing this group status">
+    Group status: WhatsApp refused to publish it. The feature may not be enabled for the account yet.
+    When this error occurs, the `errorCode` field is sent with the value `"GROUP_STATUS_REJECTED"`
   </Accordion>
   <Accordion title="This group has been suspended">
     The group has been suspended.
@@ -162,7 +174,7 @@ When an error occurs during sending, the response includes the `error` field wit
     The time to send the message has expired. This may happen due to instability in the connection with the application.
   </Accordion>
   <Accordion title="Error on send message">
-    A connection error occurred in the system while trying to send the message.
+    A connection error occurred in the system while trying to send the message. For group status, it also occurs when the group does not exist. There is no `errorCode` in this case.
   </Accordion>
 </AccordionGroup>
 
