@@ -45,6 +45,10 @@ Todos os retornos de webhook possuem os seguintes atributos em comum:
   Identificador da mensagem na conversa
 </ResponseField>
 
+<ResponseField name="albumId" type="string">
+  Identificador da mensagem de álbum, igual em todas as mídias do mesmo álbum. Só existe nos webhooks de imagem e de vídeo que fazem parte de um álbum. Nas demais mensagens, o campo não vem no retorno
+</ResponseField>
+
 <ResponseField name="phone" type="string">
   Número de telefone, ou do grupo que enviou a mensagem
 </ResponseField>

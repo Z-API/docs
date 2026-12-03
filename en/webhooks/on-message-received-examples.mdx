@@ -45,6 +45,10 @@ All webhook callbacks share the following common attributes:
   Message identifier in the conversation
 </ResponseField>
 
+<ResponseField name="albumId" type="string">
+  Album message identifier, the same on every media item of the same album. It only exists in image and video webhooks that are part of an album. On other messages, the field isn't in the callback
+</ResponseField>
+
 <ResponseField name="phone" type="string">
   Phone number or group that sent the message
 </ResponseField>
