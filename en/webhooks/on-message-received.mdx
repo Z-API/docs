@@ -29,6 +29,12 @@ Z-API only accepts **HTTPS** webhooks.
 Media files remain available for **30 days** in Z-API storage. To see all callback examples by message type, check the [Callback Examples](/en/webhooks/on-message-received-examples) page.
 </Info>
 
+<Info>
+When WhatsApp sends images and videos as an album, you receive one webhook per media item, and all of them carry the same `albumId`. Use this field to group the album media. The album itself doesn't trigger a webhook. Each media item keeps its own `messageId`, and the caption comes in the media itself (`image.caption` or `video.caption`).
+
+WhatsApp only builds the album when the caption, if any, is on the first media item. If the caption is on another item, the media arrives as separate messages, without `albumId`. A media item that WhatsApp hasn't delivered yet (`waitingMessage: true`) also arrives without `albumId`.
+</Info>
+
 ---
 
 ## Update webhook

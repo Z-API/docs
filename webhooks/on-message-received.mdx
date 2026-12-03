@@ -29,6 +29,12 @@ O Z-API não aceita webhooks que não sejam **HTTPS**.
 Os arquivos de mídia ficam disponíveis por **30 dias** no armazenamento da Z-API. Para ver todos os exemplos de retorno por tipo de mensagem, consulte a página [Exemplos de retorno](/webhooks/on-message-received-examples).
 </Info>
 
+<Info>
+Quando o WhatsApp envia imagens e vídeos como um álbum, você recebe um webhook por mídia, e todos trazem o mesmo `albumId`. Use esse campo para agrupar as mídias do álbum. O álbum em si não gera webhook. Cada mídia mantém o próprio `messageId`, e a legenda vem na própria mídia (`image.caption` ou `video.caption`).
+
+O WhatsApp só monta o álbum quando a legenda, se houver, está na primeira mídia. Se a legenda estiver em outra mídia, as mídias chegam avulsas, sem `albumId`. Uma mídia que o WhatsApp ainda não entregou (`waitingMessage: true`) também chega sem `albumId`.
+</Info>
+
 ---
 
 ## Atualizar webhook
