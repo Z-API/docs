@@ -36,7 +36,7 @@ Tamanho máximo do vídeo para status: 10MB.
 </ParamField>
 
 <ParamField body="phone" type="string">
-  Id do grupo em que o status será publicado, no formato da Z-API: `120363019502650977-group`. Também são aceitos os formatos legados `5511999999999-1600000000-group` e `5511999999999-1600000000`. Sem esse campo, o status é publicado no seu número, como sempre.
+  Id do grupo em que o status será publicado, no formato da Z-API: `120363019502650977-group`. Também são aceitos os formatos legados `5511999999999-1600000000-group` e `5511999999999-1600000000`: 10 a 15 dígitos, hífen e 10 dígitos, com o sufixo `-group` opcional. Sem esse campo, o status é publicado no seu número, como sempre.
 </ParamField>
 
 ---
@@ -107,7 +107,7 @@ Retornado quando a requisição é recusada. Exemplo:
 
 | Erro | Quando ocorre |
 | --- | --- |
-| `Invalid group id` | O `phone` contém `-` ou `@g.us`, mas não é um id de grupo válido. Exemplos: `120363019502650977@g.us` e `44-99999-9999`. |
+| `Invalid group id` | O `phone` contém `-` ou `@g.us`, mas não é um id de grupo válido. Exemplos: `120363019502650977@g.us`, `44-99999-9999` e `99999-9999`. |
 | `Group status requires video` | Status de grupo sem o conteúdo obrigatório (`video`). |
 | `Group status is not supported for official WhatsApp instances` | Status de grupo em instância da API oficial do WhatsApp. |
 

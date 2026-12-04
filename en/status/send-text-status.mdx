@@ -28,7 +28,7 @@ You can post texts to your status and this method is responsible for that. Remem
 ### Optional
 
 <ParamField body="phone" type="string">
-  Id of the group where the status will be published, in the Z-API format: `120363019502650977-group`. The legacy formats `5511999999999-1600000000-group` and `5511999999999-1600000000` are also accepted. Without this field, the status is published to your number, as usual.
+  Id of the group where the status will be published, in the Z-API format: `120363019502650977-group`. The legacy formats `5511999999999-1600000000-group` and `5511999999999-1600000000` are also accepted: 10 to 15 digits, a hyphen, and 10 digits, with the optional `-group` suffix. Without this field, the status is published to your number, as usual.
 </ParamField>
 
 ---
@@ -97,7 +97,7 @@ Returned when the request is rejected. Example:
 
 | Error | When it occurs |
 | --- | --- |
-| `Invalid group id` | `phone` contains `-` or `@g.us` but is not a valid group id. Examples: `120363019502650977@g.us` and `44-99999-9999`. |
+| `Invalid group id` | `phone` contains `-` or `@g.us` but is not a valid group id. Examples: `120363019502650977@g.us`, `44-99999-9999`, and `99999-9999`. |
 | `Group status requires message` | Group status without the required content (`message`). |
 | `Group status is not supported for official WhatsApp instances` | Group status on an official WhatsApp API instance. |
 

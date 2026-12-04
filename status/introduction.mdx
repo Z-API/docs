@@ -29,5 +29,5 @@ Com a Z-API, você pode automatizar a publicação de status, enviando textos, i
 </CardGroup>
 
 <Info>
-Os métodos de enviar texto, imagem e vídeo também publicam status em grupos: informe o campo `phone` com o id do grupo. Veja os detalhes em cada método.
+Os métodos de enviar texto, imagem e vídeo também publicam status em grupos: informe o campo `phone` com o id do grupo. Veja os detalhes em cada método. Um `phone` com `-` ou `@g.us` que não seja um id de grupo válido (por exemplo, `99999-9999`) retorna o erro 400 `Invalid group id`.
 </Info>
