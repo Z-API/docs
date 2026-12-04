@@ -98,7 +98,7 @@ All webhook callbacks share the following common attributes:
 </ResponseField>
 
 <ResponseField name="pixPaymentRequest" type="object">
-  Native Pix charge with an amount sent by WhatsApp (`review_and_pay` button with a Pix key and amount). It only exists in that case; on other messages, the field isn't in the callback. It also applies to the instance's own echo (`fromMe: true`). Fields that WhatsApp doesn't send don't appear in the JSON:
+  Native Pix charge with an amount sent by WhatsApp (`review_and_pay` button with a Pix key and amount). It only exists in that case; on other messages, the field isn't in the callback. It also applies to the instance's own echo (`fromMe: true`), which is only sent when the instance has the `receivedAndDeliveryCallback` webhook configured (with only `receivedCallback`, it isn't sent). Fields that WhatsApp doesn't send don't appear in the JSON:
 
   - `currency`: currency, for example `BRL`
   - `referenceId`: charge reference identifier
@@ -891,7 +891,7 @@ When WhatsApp sends a native Pix charge with an amount, the webhook carries the 
 
 **Why a new field instead of `pixKeyMessage`?** `pixKeyMessage` means "shared Pix key" and never carries an amount (sending Pix through `sendPix` sends amount 0). If the amount went into it, anyone who treats `pixKeyMessage` as a key share today would start receiving charges without noticing. A separate field is additive: it breaks nobody and lets you tell a charge from a key without guessing.
 
-**When the field doesn't appear.** The callback has only the `interactiveMessage`, as before, when the button isn't `review_and_pay`, there is more than one button, the message is an order (`order`), there is no Pix key, or the WhatsApp amount or offset is missing, zero, negative or not finite. Order Pix and `pixKeyMessage` work as always.
+**When the field doesn't appear.** The callback has only the `interactiveMessage`, as before, when the button isn't `review_and_pay`, there is more than one button, the message is an order (`order`), the Pix key is missing, empty or not text, or the WhatsApp amount or offset is missing, not a number, zero, negative or not finite. Order Pix and `pixKeyMessage` work as always.
 </Accordion>
 
 <Accordion title="Carousel">

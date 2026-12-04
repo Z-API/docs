@@ -98,7 +98,7 @@ Todos os retornos de webhook possuem os seguintes atributos em comum:
 </ResponseField>
 
 <ResponseField name="pixPaymentRequest" type="object">
-  Cobrança Pix nativa com valor enviada pelo WhatsApp (botão `review_and_pay` com chave Pix e valor). Só existe nesse caso; nas demais mensagens, o campo não vem no retorno. Também vale para o eco da própria instância (`fromMe: true`). Os campos que o WhatsApp não enviar não aparecem no JSON:
+  Cobrança Pix nativa com valor enviada pelo WhatsApp (botão `review_and_pay` com chave Pix e valor). Só existe nesse caso; nas demais mensagens, o campo não vem no retorno. Também vale para o eco da própria instância (`fromMe: true`), que só é enviado quando a instância tem o webhook `receivedAndDeliveryCallback` configurado (com apenas `receivedCallback`, não é enviado). Os campos que o WhatsApp não enviar não aparecem no JSON:
 
   - `currency`: moeda, por exemplo `BRL`
   - `referenceId`: identificador de referência da cobrança
@@ -891,7 +891,7 @@ Quando o WhatsApp envia uma cobrança Pix nativa com valor, o webhook traz o cam
 
 **Por que um campo novo e não o `pixKeyMessage`?** O `pixKeyMessage` significa "chave Pix compartilhada" e nunca traz valor (o envio de Pix pelo `sendPix` manda valor 0). Se o valor entrasse nele, quem hoje trata `pixKeyMessage` como compartilhamento de chave passaria a receber cobranças sem perceber. O campo separado é aditivo: não quebra ninguém e permite distinguir cobrança de chave sem adivinhar.
 
-**Quando o campo não aparece.** O retorno fica só com o `interactiveMessage`, como antes, quando o botão não é `review_and_pay`, há mais de um botão, a mensagem é um pedido (`order`), não há chave Pix, ou o valor ou o offset do WhatsApp vem ausente, zero, negativo ou não finito. O Pix de pedido e o `pixKeyMessage` seguem como sempre.
+**Quando o campo não aparece.** O retorno fica só com o `interactiveMessage`, como antes, quando o botão não é `review_and_pay`, há mais de um botão, a mensagem é um pedido (`order`), a chave Pix está ausente, vazia ou não é texto, ou o valor ou o offset do WhatsApp vem ausente, não é número, é zero, negativo ou não finito. O Pix de pedido e o `pixKeyMessage` seguem como sempre.
 </Accordion>
 
 <Accordion title="Carrossel">
