@@ -97,6 +97,19 @@ All webhook callbacks share the following common attributes:
   Type of event when receiving a call, indicating whether it is a video call or not
 </ResponseField>
 
+<ResponseField name="pixPaymentRequest" type="object">
+  Native Pix charge with an amount sent by WhatsApp (`review_and_pay` button with a Pix key and amount). It only exists in that case; on other messages, the field isn't in the callback. It also applies to the instance's own echo (`fromMe: true`). Fields that WhatsApp doesn't send don't appear in the JSON:
+
+  - `currency`: currency, for example `BRL`
+  - `referenceId`: charge reference identifier
+  - `key`: Pix key
+  - `keyType`: key type, passed through as WhatsApp sends it (`CPF`, `PHONE`, `EMAIL`, `EVP`, etc.)
+  - `merchantName`: payee name
+  - `value`: amount as a number, in the main unit of the currency, with no rounding (R$ 10.50 becomes `10.5`)
+
+  The `interactiveMessage` stays in the same callback, with `buttons: [{ "name": "reviewAndPay" }]`. If an amount-bearing Pix quotes (replies to) another `review_and_pay` message, it comes out as `pixPaymentRequest`, no longer as the quoted message's `reviewAndPay`.
+</ResponseField>
+
 ---
 
 ## Callback examples by type
@@ -829,6 +842,56 @@ All webhook callbacks share the following common attributes:
   }
 }
 ```
+</Accordion>
+
+<Accordion title="Pix request with amount">
+When WhatsApp sends a native Pix charge with an amount, the webhook carries the `pixPaymentRequest` field. The `interactiveMessage` stays in the same callback, with the `reviewAndPay` button, as before. If you handle interactive messages, check `pixPaymentRequest` first.
+
+```json
+{
+  "isStatusReply": false,
+  "chatLid": "81896604192873@lid",
+  "connectedPhone": "554499999999",
+  "waitingMessage": false,
+  "isEdit": false,
+  "isGroup": false,
+  "isNewsletter": false,
+  "instanceId": "3C67AB641C8AA0412F6A2242B4E23AC7",
+  "messageId": "9D968A5FA2880508C5",
+  "phone": "554499999999",
+  "fromMe": false,
+  "momment": 1708455444850,
+  "status": "RECEIVED",
+  "chatName": "name",
+  "senderPhoto": null,
+  "senderName": "554499999999",
+  "photo": null,
+  "broadcast": false,
+  "participantLid": null,
+  "forwarded": false,
+  "type": "ReceivedCallback",
+  "fromApi": false,
+  "pixPaymentRequest": {
+    "currency": "BRL",
+    "referenceId": "4PXRAHSIRDB",
+    "key": "pix@exemplo.com",
+    "keyType": "EMAIL",
+    "merchantName": "Loja Exemplo",
+    "value": 10.5
+  },
+  "interactiveMessage": {
+    "buttons": [
+      {
+        "name": "reviewAndPay"
+      }
+    ]
+  }
+}
+```
+
+**Why a new field instead of `pixKeyMessage`?** `pixKeyMessage` means "shared Pix key" and never carries an amount (sending Pix through `sendPix` sends amount 0). If the amount went into it, anyone who treats `pixKeyMessage` as a key share today would start receiving charges without noticing. A separate field is additive: it breaks nobody and lets you tell a charge from a key without guessing.
+
+**When the field doesn't appear.** The callback has only the `interactiveMessage`, as before, when the button isn't `review_and_pay`, there is more than one button, the message is an order (`order`), there is no Pix key, or the WhatsApp amount or offset is missing, zero, negative or not finite. Order Pix and `pixKeyMessage` work as always.
 </Accordion>
 
 <Accordion title="Carousel">
