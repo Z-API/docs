@@ -11,6 +11,8 @@ import Token from '/snippets/pt/params/token.mdx'
 
 Através deste método, é possível atribuir notas a um chat no aplicativo Business.
 
+A nota só é confirmada (`success: true`) depois que o WhatsApp a aceita. Enviar o mesmo texto novamente para o mesmo chat também retorna sucesso.
+
 ---
 
 ## Atributos
@@ -22,7 +24,7 @@ Através deste método, é possível atribuir notas a um chat no aplicativo Busi
 ### Path
 
 <ParamField path="phone" type="string" required>
-  Telefone do chat
+  Telefone do chat ou identificador `@lid` do contato. Exemplos: `5511999999999` ou `123456789012345@lid`
 </ParamField>
 
 ### Obrigatórios
@@ -52,6 +54,22 @@ Através deste método, é possível atribuir notas a um chat no aplicativo Busi
   "success": true
 }
 ```
+
+### 400
+
+Retornado quando a nota não foi aplicada. O motivo vem no campo `error`.
+
+```json
+{
+  "error": "Phone not exists"
+}
+```
+
+| Mensagem em `error` | Quando acontece |
+| --- | --- |
+| `Instance not initialize` | A instância não está iniciada |
+| `Phone not exists` | O número não possui WhatsApp |
+| `Note was not applied: contact LID unknown` | O contato ainda não é conhecido pela instância |
 
 ### 405
 
