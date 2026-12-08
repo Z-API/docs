@@ -2676,6 +2676,14 @@ Below are the notification types and their meanings.
   Group invite link suspension was removed. The `growthLockExpiration` field is `0`
 </ResponseField>
 
+<ResponseField name="MEMBERSHIP_APPROVAL_REQUEST" type="string">
+  There is a join request pending approval in the group. The participants of the request come in `notificationParameters`, as a phone number or, when WhatsApp does not provide the phone number, as a `lid` (`...@lid`). The `requestMethod` field tells how the request was made
+</ResponseField>
+
+<ResponseField name="REVOKED_MEMBERSHIP_REQUESTS" type="string">
+  Join requests for the group were canceled. The participants whose requests were canceled come in `notificationParameters`
+</ResponseField>
+
 <ResponseField name="CALL_MISSED_VOICE" type="string">
   Missed voice call
 </ResponseField>
@@ -2711,5 +2719,13 @@ Below are the notification types and their meanings.
 <ResponseField name="WA_OLD_REGISTRATION" type="string">
   Sending the confirmation code for number registration
 </ResponseField>
+
+### Additional field of join requests
+
+<ResponseField name="requestMethod" type="string">
+  How the join request was made. It comes only in the `MEMBERSHIP_APPROVAL_REQUEST` notification and may be omitted from the payload. Values: `invite_link` (through the invitation link), `non_admin_add` (added by a participant who is not an admin), and `linked_group_join` (joined through a linked group). Other values sent by WhatsApp are passed through as received
+</ResponseField>
+
+To list the pending requests of a group, use [List pending participants](/en/group/pending-participants).
 
 ---

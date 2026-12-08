@@ -2671,6 +2671,14 @@ Abaixo estão listados os tipos de notificações e seus significados.
   Suspensão do link de convite do grupo foi removida. O campo `growthLockExpiration` vem como `0`
 </ResponseField>
 
+<ResponseField name="MEMBERSHIP_APPROVAL_REQUEST" type="string">
+  Há um pedido de entrada pendente de aprovação no grupo. Os participantes do pedido vêm em `notificationParameters`, como telefone ou, quando o WhatsApp não informa o telefone, como `lid` (`...@lid`). O campo `requestMethod` informa como o pedido foi feito
+</ResponseField>
+
+<ResponseField name="REVOKED_MEMBERSHIP_REQUESTS" type="string">
+  Pedidos de entrada no grupo foram cancelados. Os participantes cujos pedidos foram cancelados vêm em `notificationParameters`
+</ResponseField>
+
 <ResponseField name="CALL_MISSED_VOICE" type="string">
   Chamada de voz perdida
 </ResponseField>
@@ -2706,5 +2714,13 @@ Abaixo estão listados os tipos de notificações e seus significados.
 <ResponseField name="WA_OLD_REGISTRATION" type="string">
   Envio do código de confirmação para registro do número
 </ResponseField>
+
+### Campo adicional das solicitações de entrada
+
+<ResponseField name="requestMethod" type="string">
+  Forma como o pedido de entrada foi feito. Vem apenas na notificação `MEMBERSHIP_APPROVAL_REQUEST` e pode não vir no retorno. Valores: `invite_link` (pelo link de convite), `non_admin_add` (adicionado por um participante que não é administrador) e `linked_group_join` (entrada por um grupo vinculado). Outros valores enviados pelo WhatsApp são repassados como vierem
+</ResponseField>
+
+Para consultar os pedidos pendentes de um grupo, use [Listar participantes pendentes](/group/pending-participants).
 
 ---
