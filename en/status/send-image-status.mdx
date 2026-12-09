@@ -31,6 +31,10 @@ Method responsible for sending an image to your status. Remember that statuses d
   Image caption
 </ParamField>
 
+<ParamField body="phone" type="string">
+  Id of the group where the status will be published, in the Z-API format: `120363019502650977-group`. The legacy formats `5511999999999-1600000000-group` and `5511999999999-1600000000` are also accepted: 10 to 15 digits, a hyphen, and 10 digits, with the optional `-group` suffix. Without this field, the status is published to your number, as usual.
+</ParamField>
+
 ---
 
 ## Request Body
@@ -42,6 +46,35 @@ Method responsible for sending an image to your status. Remember that statuses d
 }
 ```
 
+### Group status
+
+Send `phone` with the group id:
+
+```json
+{
+  "phone": "120363019502650977-group",
+  "image": "https://example.com/image.jpg",
+  "caption": "caption text"
+}
+```
+
+<Note>
+With a valid group `phone`, the status is published associated with the group and participants see it in the group status. It is **not** published as the instance number's status.
+
+Without `phone` (missing, empty, `status@broadcast`, digits only, or any other value without `-` or `@g.us`), the field is ignored and the status is published to your number, as usual.
+</Note>
+
+The `viewOnce` field is ignored on group status.
+
+<Warning>
+**Behavior change:** if you were already sending `phone` with a hyphen (for example, a formatted phone number) to this endpoint, you now receive the 400 error `Invalid group id`.
+</Warning>
+
+### Conditions to publish in the group
+
+- The instance must be a participant of the group.
+- If the group is set to "only admins can send messages", the instance must be an admin.
+
 ---
 
 ## Response
@@ -51,9 +84,28 @@ Method responsible for sending an image to your status. Remember that statuses d
 ```json
 {
   "zaapId": "3999984263738042930CD6ECDE9VDWSA",
-  "messageId": "D241XXXX732339502B68"
+  "messageId": "D241XXXX732339502B68",
+  "id": "D241XXXX732339502B68"
 }
 ```
+
+For group status, a 200 response means the request was accepted and queued. This does **not** mean it was published: if publishing fails (nonexistent group, instance not in the group, admin-only group, etc.), the error arrives later through the [On message send](/en/webhooks/on-message-send) webhook, in the `error` and `errorCode` fields.
+
+### 400
+
+Returned when the request is rejected. Example:
+
+```json
+{
+  "error": "Invalid group id"
+}
+```
+
+| Error | When it occurs |
+| --- | --- |
+| `Invalid group id` | `phone` contains `-` or `@g.us` but is not a valid group id. Examples: `120363019502650977@g.us`, `44-99999-9999`, and `99999-9999`. |
+| `Group status requires image` | Group status without the required content (`image`). |
+| `Group status is not supported for official WhatsApp instances` | Group status on an official WhatsApp API instance. |
 
 ### 405
 
