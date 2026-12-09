@@ -97,6 +97,19 @@ Todos os retornos de webhook possuem os seguintes atributos em comum:
   Tipo de evento ao receber uma ligação, indicando se é ou não de video
 </ResponseField>
 
+<ResponseField name="pixPaymentRequest" type="object">
+  Cobrança Pix nativa com valor enviada pelo WhatsApp (botão `review_and_pay` com chave Pix e valor). Só existe nesse caso; nas demais mensagens, o campo não vem no retorno. Também vale para o eco da própria instância (`fromMe: true`), que só é enviado quando a instância tem o webhook `receivedAndDeliveryCallback` configurado (com apenas `receivedCallback`, não é enviado). Os campos que o WhatsApp não enviar não aparecem no JSON:
+
+  - `currency`: moeda, por exemplo `BRL`
+  - `referenceId`: identificador de referência da cobrança
+  - `key`: chave Pix
+  - `keyType`: tipo da chave, repassado como o WhatsApp envia (`CPF`, `PHONE`, `EMAIL`, `EVP` etc.)
+  - `merchantName`: nome do recebedor
+  - `value`: valor como número, na unidade principal da moeda, sem arredondamento (R$ 10,50 vira `10.5`)
+
+  O `interactiveMessage` continua no mesmo retorno, com `buttons: [{ "name": "reviewAndPay" }]`. Se um Pix com valor cita (responde) outra mensagem `review_and_pay`, ele sai como `pixPaymentRequest`, e não mais como `reviewAndPay` da mensagem citada.
+</ResponseField>
+
 ---
 
 ## Exemplos de retorno por tipo
@@ -869,6 +882,56 @@ O objeto `audio` só existe quando o sticker tem som. `audioUrl` é a URL do áu
   }
 }
 ```
+</Accordion>
+
+<Accordion title="Solicitação Pix com valor">
+Quando o WhatsApp envia uma cobrança Pix nativa com valor, o webhook traz o campo `pixPaymentRequest`. O `interactiveMessage` continua no mesmo retorno, com o botão `reviewAndPay`, como antes. Quem trata mensagens interativas deve olhar `pixPaymentRequest` primeiro.
+
+```json
+{
+  "isStatusReply": false,
+  "chatLid": "81896604192873@lid",
+  "connectedPhone": "554499999999",
+  "waitingMessage": false,
+  "isEdit": false,
+  "isGroup": false,
+  "isNewsletter": false,
+  "instanceId": "3C67AB641C8AA0412F6A2242B4E23AC7",
+  "messageId": "9D968A5FA2880508C5",
+  "phone": "554499999999",
+  "fromMe": false,
+  "momment": 1708455444850,
+  "status": "RECEIVED",
+  "chatName": "name",
+  "senderPhoto": null,
+  "senderName": "554499999999",
+  "photo": null,
+  "broadcast": false,
+  "participantLid": null,
+  "forwarded": false,
+  "type": "ReceivedCallback",
+  "fromApi": false,
+  "pixPaymentRequest": {
+    "currency": "BRL",
+    "referenceId": "4PXRAHSIRDB",
+    "key": "pix@exemplo.com",
+    "keyType": "EMAIL",
+    "merchantName": "Loja Exemplo",
+    "value": 10.5
+  },
+  "interactiveMessage": {
+    "buttons": [
+      {
+        "name": "reviewAndPay"
+      }
+    ]
+  }
+}
+```
+
+**Por que um campo novo e não o `pixKeyMessage`?** O `pixKeyMessage` significa "chave Pix compartilhada" e nunca traz valor (o envio de Pix pelo `sendPix` manda valor 0). Se o valor entrasse nele, quem hoje trata `pixKeyMessage` como compartilhamento de chave passaria a receber cobranças sem perceber. O campo separado é aditivo: não quebra ninguém e permite distinguir cobrança de chave sem adivinhar.
+
+**Quando o campo não aparece.** O retorno fica só com o `interactiveMessage`, como antes, quando o botão não é `review_and_pay`, há mais de um botão, a mensagem é um pedido (`order`), a chave Pix está ausente, vazia ou não é texto, ou o valor ou o offset do WhatsApp vem ausente, não é número, é zero, negativo ou não finito. O Pix de pedido e o `pixKeyMessage` seguem como sempre.
 </Accordion>
 
 <Accordion title="Carrossel">
