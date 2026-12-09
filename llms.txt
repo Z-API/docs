@@ -195,6 +195,7 @@ Servidor: `https://api.z-api.io`. As rotas de instância seguem `/instances/{{in
 - [Remover participantes](https://developer.z-api.io/group/remove-participant.md): Remove participantes do grupo `POST /instances/{instanceId}/token/{token}/remove-participant`
 - [Aprovar participantes](https://developer.z-api.io/group/approve-participant.md): Aceita a entrada de participantes no grupo `POST /instances/{instanceId}/token/{token}/approve-participant`
 - [Rejeitar participantes](https://developer.z-api.io/group/reject-participant.md): Rejeita a entrada de participantes no grupo `POST /instances/{instanceId}/token/{token}/reject-participant`
+- [Listar participantes pendentes](https://developer.z-api.io/group/pending-participants.md): Lista os participantes com pedido de entrada pendente em um grupo `GET /instances/{instanceId}/token/{token}/group-pending-participants/{phone}`
 - [Mencionar membro](https://developer.z-api.io/group/mention-participant.md): Menciona participantes em um grupo `POST /instances/{instanceId}/token/{token}/send-text`
 - [Mencionar grupo](https://developer.z-api.io/group/mention-group.md): Menciona grupos relacionados a uma comunidade `POST /instances/{instanceId}/token/{token}/send-text`
 - [Mencionar todos](https://developer.z-api.io/group/mention-all.md): Menciona todos os participantes de um grupo `POST /instances/{instanceId}/token/{token}/send-text`

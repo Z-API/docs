@@ -1,0 +1,130 @@
+---
+title: "Listar participantes pendentes"
+api: "GET /instances/{instanceId}/token/{token}/group-pending-participants/{phone}"
+description: "Lista os participantes com pedido de entrada pendente em um grupo"
+---
+import InstanceId from '/snippets/pt/params/instance-id.mdx'
+import Token from '/snippets/pt/params/token.mdx'
+
+
+## Conceituação
+
+Este método lista os participantes com pedido de entrada pendente em um grupo que exige aprovação de administrador. A consulta apenas lista os pedidos: ela não aprova, não recusa e não altera nada no grupo.
+
+Use o resultado para aprovar ou recusar os pedidos com os métodos [Aprovar participantes](/group/approve-participant) e [Rejeitar participantes](/group/reject-participant).
+
+<Info>
+A rota também está disponível com as credenciais da instância nos headers: `GET /instances/group-pending-participants/{phone}`, enviando `instanceId` e `token` como headers da requisição.
+</Info>
+
+### Requisitos
+
+- A instância precisa estar conectada ao WhatsApp.
+- A instância precisa ser administradora do grupo, seja como dona ou como administradora promovida.
+
+---
+
+## Atributos
+
+### Header
+
+<InstanceId />
+<Token />
+
+<ParamField header="Client-Token" type="string">
+  Token de segurança da conta. Obrigatório quando o token de segurança estiver ativado. [Saiba mais](/security/client-token)
+</ParamField>
+
+### Path
+
+<ParamField path="phone" type="string" required>
+  ID/Phone do grupo. Ex.: `120363415701640721-group`
+</ParamField>
+
+---
+
+## Response
+
+### 200
+
+A resposta é um array com um objeto por pedido pendente. Um grupo sem pedidos pendentes retorna `[]`.
+
+<ResponseField name="phone" type="string">
+  Número de telefone de quem pediu para entrar. Sempre presente. Quando o WhatsApp não informa o telefone, o valor é igual ao `lid`
+</ResponseField>
+
+<ResponseField name="lid" type="string">
+  ID do contato no aplicativo (LID) de quem pediu para entrar. Não vem no retorno quando não foi possível resolvê-lo
+</ResponseField>
+
+<ResponseField name="requestMethod" type="string">
+  Forma como o pedido foi feito. Pode não vir no retorno. Valores: `invite_link` (pelo link de convite), `non_admin_add` (adicionado por um participante que não é administrador) e `linked_group_join` (entrada por um grupo vinculado). Outros valores enviados pelo WhatsApp são repassados como vierem
+</ResponseField>
+
+<ResponseField name="requestedAt" type="integer">
+  Momento do pedido, em milissegundos (epoch). Pode não vir no retorno
+</ResponseField>
+
+```json
+[
+  {
+    "phone": "5544936181114",
+    "lid": "38341877702670@lid",
+    "requestMethod": "invite_link",
+    "requestedAt": 1796736988000
+  }
+]
+```
+
+### 400
+
+Todos os erros desta rota retornam o status HTTP 400, com o motivo no campo `error`:
+
+```json
+{
+  "error": "You need to be a group admin to list pending participants"
+}
+```
+
+| Mensagem em `error` | Quando acontece |
+|---------------------|-----------------|
+| `You need to be connected with whatsapp` | A instância não está conectada ao WhatsApp |
+| `You need to be a group admin to list pending participants` | A instância participa do grupo, mas não é administradora |
+| `Group not found, or instance is not a participant or not a group admin` | O grupo não existe, ou a instância não participa dele ou não é administradora |
+| `WhatsApp rate limit reached, please try again later` | O WhatsApp limitou as consultas. Aguarde e tente novamente mais tarde |
+| `Unable to get group pending participants` | Não foi possível obter a lista. Tente novamente mais tarde |
+| `The smartphone is not responding to whatsapp, it has a timeout` | O celular não respondeu ao WhatsApp a tempo |
+| `Phone is wrong` | O valor de `phone` não é um ID de grupo válido |
+| `Instance not found` | O `instanceId` ou o `token` não correspondem a uma instância |
+
+### 405
+
+Neste caso certifique que esteja enviando corretamente a especificação do método, ou seja verifique se você enviou o POST ou GET conforme especificado no início deste tópico.
+
+---
+
+## Como usar o resultado para aprovar ou recusar
+
+Para aprovar ou recusar um pedido, envie o identificador do participante no array `phones` dos métodos [Aprovar participantes](/group/approve-participant) e [Rejeitar participantes](/group/reject-participant):
+
+- Quando o item trouxer `lid`, envie o `lid` em `phones`.
+- Use o `phone` apenas quando o item não trouxer `lid`.
+
+```json
+{
+  "groupId": "120363415701640721-group",
+  "phones": ["38341877702670@lid"]
+}
+```
+
+---
+
+## Boas práticas
+
+<Warning>
+Cada chamada consulta o WhatsApp no momento da requisição, sem cache. Não faça polling em intervalo curto.
+</Warning>
+
+O webhook é a fonte principal para acompanhar os pedidos de entrada: use as notificações `MEMBERSHIP_APPROVAL_REQUEST` (novo pedido) e `REVOKED_MEMBERSHIP_REQUESTS` (pedido cancelado) do webhook [Ao receber](/webhooks/on-message-received). Veja os tipos de notificação em [Exemplos de retorno de Ao receber](/webhooks/on-message-received-examples).
+
+Use esta consulta para reconciliar o estado, por exemplo ao iniciar sua aplicação ou depois de um período em que o webhook ficou indisponível.

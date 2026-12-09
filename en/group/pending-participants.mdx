@@ -1,0 +1,130 @@
+---
+title: "List pending participants"
+api: "GET /instances/{instanceId}/token/{token}/group-pending-participants/{phone}"
+description: "Lists the participants with a pending join request in a group"
+---
+import InstanceId from '/snippets/en/params/instance-id.mdx'
+import Token from '/snippets/en/params/token.mdx'
+
+
+## Overview
+
+This method lists the participants with a pending join request in a group that requires admin approval. The query only lists the requests: it does not approve, reject, or change anything in the group.
+
+Use the result to approve or reject the requests with the [Approve participants](/en/group/approve-participant) and [Reject participants](/en/group/reject-participant) methods.
+
+<Info>
+The route is also available with the instance credentials in the headers: `GET /instances/group-pending-participants/{phone}`, sending `instanceId` and `token` as request headers.
+</Info>
+
+### Requirements
+
+- The instance must be connected to WhatsApp.
+- The instance must be a group admin, either as the owner or as a promoted admin.
+
+---
+
+## Attributes
+
+### Header
+
+<InstanceId />
+<Token />
+
+<ParamField header="Client-Token" type="string">
+  Account security token. Required when the security token is enabled. [Learn more](/en/security/client-token)
+</ParamField>
+
+### Path
+
+<ParamField path="phone" type="string" required>
+  Group ID/Phone. Ex.: `120363415701640721-group`
+</ParamField>
+
+---
+
+## Response
+
+### 200
+
+The response is an array with one object per pending request. A group with no pending requests returns `[]`.
+
+<ResponseField name="phone" type="string">
+  Phone number of the person who asked to join. Always present. When WhatsApp does not provide the phone number, the value is equal to `lid`
+</ResponseField>
+
+<ResponseField name="lid" type="string">
+  Contact ID in the app (LID) of the person who asked to join. Omitted from the response when it could not be resolved
+</ResponseField>
+
+<ResponseField name="requestMethod" type="string">
+  How the request was made. It may be omitted from the response. Values: `invite_link` (through the invitation link), `non_admin_add` (added by a participant who is not an admin), and `linked_group_join` (joined through a linked group). Other values sent by WhatsApp are passed through as received
+</ResponseField>
+
+<ResponseField name="requestedAt" type="integer">
+  Time of the request, in milliseconds (epoch). It may be omitted from the response
+</ResponseField>
+
+```json
+[
+  {
+    "phone": "5544936181114",
+    "lid": "38341877702670@lid",
+    "requestMethod": "invite_link",
+    "requestedAt": 1796736988000
+  }
+]
+```
+
+### 400
+
+All errors on this route return HTTP status 400, with the reason in the `error` field:
+
+```json
+{
+  "error": "You need to be a group admin to list pending participants"
+}
+```
+
+| Message in `error` | When it happens |
+|--------------------|-----------------|
+| `You need to be connected with whatsapp` | The instance is not connected to WhatsApp |
+| `You need to be a group admin to list pending participants` | The instance is in the group but is not an admin |
+| `Group not found, or instance is not a participant or not a group admin` | The group does not exist, or the instance is not in it or is not an admin |
+| `WhatsApp rate limit reached, please try again later` | WhatsApp limited the queries. Wait and try again later |
+| `Unable to get group pending participants` | The list could not be retrieved. Try again later |
+| `The smartphone is not responding to whatsapp, it has a timeout` | The phone did not respond to WhatsApp in time |
+| `Phone is wrong` | The `phone` value is not a valid group ID |
+| `Instance not found` | The `instanceId` or the `token` does not match an instance |
+
+### 405
+
+Make sure you are correctly sending the method specification, that is, verify that you sent POST or GET as specified at the beginning of this topic.
+
+---
+
+## Using the result to approve or reject
+
+To approve or reject a request, send the participant identifier in the `phones` array of the [Approve participants](/en/group/approve-participant) and [Reject participants](/en/group/reject-participant) methods:
+
+- When the item has a `lid`, send the `lid` in `phones`.
+- Use the `phone` only when the item has no `lid`.
+
+```json
+{
+  "groupId": "120363415701640721-group",
+  "phones": ["38341877702670@lid"]
+}
+```
+
+---
+
+## Best practices
+
+<Warning>
+Each call queries WhatsApp at the time of the request, with no cache. Do not poll at short intervals.
+</Warning>
+
+The webhook is the main source for tracking join requests: use the `MEMBERSHIP_APPROVAL_REQUEST` (new request) and `REVOKED_MEMBERSHIP_REQUESTS` (request canceled) notifications from the [On receive](/en/webhooks/on-message-received) webhook. See the notification types in [On receive return examples](/en/webhooks/on-message-received-examples).
+
+Use this query to reconcile the state, for example when your application starts or after a period when the webhook was unavailable.
