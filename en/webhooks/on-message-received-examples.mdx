@@ -449,6 +449,46 @@ All webhook callbacks share the following common attributes:
 ```
 </Accordion>
 
+<Accordion title="Sticker with audio">
+```json
+{
+  "isStatusReply": false,
+  "senderLid": "81896604192873@lid",
+  "connectedPhone": "554499999999",
+  "waitingMessage": false,
+  "isEdit": false,
+  "isGroup": false,
+  "isNewsletter": false,
+  "instanceId": "A20DA9C0183A2D35A260F53F5D2B9244",
+  "messageId": "A20DA9C0183A2D35A260F53F5D2B9244",
+  "phone": "5544999999999",
+  "fromMe": false,
+  "momment": 1632228982000,
+  "status": "RECEIVED",
+  "chatName": "name",
+  "senderPhoto": "https://",
+  "senderName": "name",
+  "participantPhone": null,
+  "participantLid": null,
+  "photo": "https://",
+  "broadcast": false,
+  "type": "ReceivedCallback",
+  "sticker": {
+    "stickerUrl": "https://",
+    "mimeType": "image/webp",
+    "audio": {
+      "audioUrl": "https://",
+      "mimeType": "audio/ogg; codecs=opus",
+      "seconds": 3,
+      "downloadError": null
+    }
+  }
+}
+```
+
+The `audio` object only exists when the sticker has sound. `audioUrl` is the audio URL; if the download fails it is `null` and `downloadError` has the reason (otherwise it is `null`). `seconds` is the duration in seconds.
+</Accordion>
+
 </AccordionGroup>
 
 ### Reactions and interactions
