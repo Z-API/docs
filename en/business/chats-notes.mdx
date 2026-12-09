@@ -61,14 +61,15 @@ Returned when the note was not applied. The reason is in the `error` field.
 
 ```json
 {
-  "error": "Phone not exists"
+  "error": "Note was not applied: Phone not exists"
 }
 ```
 
 | Message in `error` | When it happens |
 | --- | --- |
-| `Instance not initialize` | The instance is not initialized |
-| `Phone not exists` | The number does not have WhatsApp |
+| `Note was not applied: Instance is not a business account!` | The instance is not a Business account |
+| `Note was not applied: Instance not initialize` | The instance is not initialized |
+| `Note was not applied: Phone not exists` | The number does not have WhatsApp |
 | `Note was not applied: contact LID unknown` | The contact is not yet known to the instance |
 
 ### 405

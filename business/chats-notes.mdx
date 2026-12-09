@@ -61,14 +61,15 @@ Retornado quando a nota não foi aplicada. O motivo vem no campo `error`.
 
 ```json
 {
-  "error": "Phone not exists"
+  "error": "Note was not applied: Phone not exists"
 }
 ```
 
 | Mensagem em `error` | Quando acontece |
 | --- | --- |
-| `Instance not initialize` | A instância não está iniciada |
-| `Phone not exists` | O número não possui WhatsApp |
+| `Note was not applied: Instance is not a business account!` | A instância não é uma conta Business |
+| `Note was not applied: Instance not initialize` | A instância não está iniciada |
+| `Note was not applied: Phone not exists` | O número não possui WhatsApp |
 | `Note was not applied: contact LID unknown` | O contato ainda não é conhecido pela instância |
 
 ### 405
