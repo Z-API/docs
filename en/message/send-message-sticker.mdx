@@ -132,6 +132,8 @@ Without `stickerAudio` and without a video, the sending works as before.
 
 The API does not send the sticker without the sound to these destinations.
 
+If there is a technical failure while downloading or sending the sound to WhatsApp after the 200 response, the sticker is sent without the sound and the webhook does not include the `sticker.audio` object.
+
 ### Webhook
 
 In the sent message webhook, a sticker with sound includes the `sticker.audio` object with `audioUrl`, `mimeType` (`audio/ogg; codecs=opus`) and `seconds`. Without sound, the object is not present. `isAnimated` is `true` for an animated sticker. The structure is the same as in the [received message webhook](/en/webhooks/on-message-received-examples).
