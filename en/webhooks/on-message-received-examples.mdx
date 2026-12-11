@@ -456,10 +456,13 @@ All webhook callbacks share the following common attributes:
   "type": "ReceivedCallback",
   "sticker": {
     "stickerUrl": "https://",
-    "mimeType": "image/webp"
+    "mimeType": "image/webp",
+    "emojis": ["😀"]
   }
 }
 ```
+
+The `emojis` field contains the emoji associated with the sticker and only exists when WhatsApp sends it; without an emoji, the field does not appear.
 </Accordion>
 
 <Accordion title="Sticker with audio">

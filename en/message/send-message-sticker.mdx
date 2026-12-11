@@ -40,7 +40,7 @@ You can verify if the Base64 is correct by pasting it into your browser's addres
 </ParamField>
 
 <ParamField body="sticker" type="string" required>
-  Sticker link or Base64
+  Sticker link or Base64. Accepts image (png, jpg or webp), animated GIF and video (mp4). The type is identified by the file content, not by the content-type or the link extension.
 </ParamField>
 
 ### Optional
@@ -57,6 +57,10 @@ You can verify if the Base64 is correct by pasting it into your browser's addres
 
 <ParamField body="stickerAuthor" type="string">
   Sticker author name
+</ParamField>
+
+<ParamField body="stickerAudio" type="string">
+  Sticker audio: link (http or https) or Base64 (data URI). It must be sent together with `sticker`; without it the request is rejected with a 400 error. The API converts the audio, so it does not need to be ogg. See [Sticker with audio](#sticker-with-audio).
 </ParamField>
 
 ---
@@ -81,6 +85,61 @@ You can verify if the Base64 is correct by pasting it into your browser's addres
 }
 ```
 
+**With audio:**
+
+```json
+{
+  "phone": "5511999999999",
+  "sticker": "https://example.com/sticker.mp4",
+  "stickerAudio": "https://example.com/sound.mp3"
+}
+```
+
+---
+
+## Sticker with audio
+
+When you send a video or GIF in `sticker`, the API generates an animated sticker (animated WebP, 512x512). The sticker sound follows this priority: `stickerAudio`, then the video's audio track, and finally no sound.
+
+| File sent in `sticker` | Result | Sound |
+| --- | --- | --- |
+| Video | Animated sticker | `stickerAudio` if sent; otherwise the video's audio track; otherwise animated with no sound |
+| GIF | Animated sticker | Only if you send `stickerAudio` |
+| Animated WebP | Animated sticker (even without sound) | Only if you send `stickerAudio` |
+| Static image | Static sticker | With `stickerAudio`, it is sent with sound (sound behavior on a static sticker to be confirmed on stage) |
+
+Without `stickerAudio` and without a video, the sending works as before.
+
+<Warning>
+  Limits for stickers with audio:
+
+  - Input file up to **100MB**;
+  - A video longer than **10 seconds** is cut to its first 10 seconds (image and audio track), not rejected;
+  - The generated WebP can be up to **1 MiB** (1,048,576 bytes); above that, the request is rejected with a 400 error;
+  - The sound (from `stickerAudio` or the video track) must be **1 to 30 seconds** long and up to **1,000,000 bytes**, measured after conversion to Ogg/Opus. The sound is never cut: above the limit or below 1 second, the sending is rejected with a 400 error;
+  - With `async` set to true, the sticker sound is also converted.
+</Warning>
+
+<Note>
+  Only http and https URLs are accepted. The URL of any sticker (with or without sound) that points to an internal or private address, or redirects to one, is rejected.
+</Note>
+
+### Destinations
+
+- **Receive the sticker with sound**: contact (including LID), group, community, broadcast list and group status;
+- **Channel (newsletter) and status**: a sticker with sound is rejected with a 400 error right away;
+- **Bot**: a sticker with sound is rejected after the 200 response and nothing is sent.
+
+The API does not send the sticker without the sound to these destinations.
+
+### Webhook
+
+In the sent message webhook, a sticker with sound includes the `sticker.audio` object with `audioUrl`, `mimeType` (`audio/ogg; codecs=opus`) and `seconds`. Without sound, the object is not present. `isAnimated` is `true` for an animated sticker. The structure is the same as in the [received message webhook](/en/webhooks/on-message-received-examples).
+
+<Note>
+  A sticker with sound is currently created on Android. Playback on other platforms is subject to WhatsApp.
+</Note>
+
 ---
 
 ## Response
@@ -94,6 +153,20 @@ You can verify if the Base64 is correct by pasting it into your browser's addres
   "id": "D241XXXX732339502B68"
 }
 ```
+
+### 400
+
+The response body is `{"error":"Message was not sent to queue [<reason>]"}`. Possible reasons related to the sticker:
+
+| Reason | Cause |
+| --- | --- |
+| `stickerAudio must be http, https or base64` | `stickerAudio` is not an http/https link or Base64 |
+| `Base64/Url could not be read` | The Base64 or the link could not be read |
+| `stickerAudio requires sticker or stickerUrl` | `stickerAudio` sent without `sticker` |
+| `Sticker audio exceeds 1000000 bytes or 30 seconds` | The converted sound exceeds the limits |
+| `Sticker webp exceeds 1048576 bytes` | The generated WebP exceeds 1 MiB |
+| `Sticker URL address is not allowed` | The sticker URL is not http/https, points to an internal or private address, or redirects to one |
+| `Sticker with sound is not allowed for channel or status destinations` | Sticker with sound sent to a channel or status |
 
 ### 405
 
