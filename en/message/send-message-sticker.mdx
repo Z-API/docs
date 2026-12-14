@@ -171,7 +171,10 @@ The response body is `{"error":"Message was not sent to queue [<reason>]"}`. Pos
 | `internal address is not allowed` | The `stickerAudio` link points to an internal or private address, or redirects to one |
 | `URL scheme is not allowed` | The `stickerAudio` link redirects to a scheme other than http/https |
 | `invalid media` | The `stickerAudio` file is not valid audio or could not be converted |
-| `audio: invalid base64` | The `stickerAudio` Base64 is malformed |
+| `invalid base64` | The `stickerAudio` Base64 is malformed |
+| `Could not download the media` | The `stickerAudio` download failed (host that does not resolve, connection refused or interrupted, among others) |
+| `The target host is responding too slowly...` | The `stickerAudio` host took too long to respond |
+| `Failed to communicate with the third-party service: statusCode=<code>` | The `stickerAudio` link answered with an HTTP error (for example, 404) |
 | `Fail to convert sticker video` | The video sent in `sticker` is not valid or could not be converted. In this case the body is `{"error":"Fail to convert sticker video"}`, without the `Message was not sent to queue` prefix |
 | `Sticker with sound is not allowed for channel or status destinations` | Sticker with sound sent to a channel or status |
 
