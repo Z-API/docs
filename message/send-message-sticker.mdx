@@ -116,7 +116,7 @@ Sem `stickerAudio` e sem vídeo, o envio segue como antes.
   - Arquivo de entrada de até **100MB**;
   - Vídeo com mais de **10 segundos** é cortado nos primeiros 10 segundos (imagem e trilha de áudio), não é recusado;
   - O WebP gerado pode ter até **1 MiB** (1.048.576 bytes); acima disso, a requisição é recusada com erro 400;
-  - O som (do `stickerAudio` ou da trilha do vídeo) deve ter de **1 a 30 segundos** e até **1.000.000 bytes**, medidos depois de convertido para Ogg/Opus. O som nunca é cortado: acima do limite ou abaixo de 1 segundo, o envio é recusado com erro 400;
+  - O som (do `stickerAudio` ou da trilha do vídeo) deve ter até **30 segundos** e até **1.000.000 bytes**, medidos depois de convertido para Ogg/Opus. O som nunca é cortado: acima do limite o envio é recusado com erro 400. O campo `seconds` do webhook é um número inteiro e é arredondado para cima, com mínimo de 1: um som de 0,4 s é enviado normalmente e sai com `seconds` 1;
   - Com `async` verdadeiro, o som do sticker também é convertido.
 </Warning>
 
