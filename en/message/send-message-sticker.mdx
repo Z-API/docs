@@ -136,7 +136,7 @@ If there is a technical failure while downloading or sending the sound to WhatsA
 
 ### Webhook
 
-In the sent message webhook, a sticker with sound includes the `sticker.audio` object with `audioUrl`, `mimeType` (`audio/ogg; codecs=opus`) and `seconds`. Without sound, the object is not present. `isAnimated` is `true` for an animated sticker. The structure is the same as in the [received message webhook](/en/webhooks/on-message-received-examples).
+In the sent message webhook, a sticker with sound includes the `sticker.audio` object with `audioUrl`, `mimeType` (`audio/ogg; codecs=opus`) and `seconds`. Without sound, the object is not present. The structure is the same as in the [received message webhook](/en/webhooks/on-message-received-examples).
 
 <Note>
   A sticker with sound is currently created on Android. Playback on other platforms is subject to WhatsApp.
@@ -170,7 +170,9 @@ The response body is `{"error":"Message was not sent to queue [<reason>]"}`. Pos
 | `Sticker URL address is not allowed` | The sticker URL is not http/https, points to an internal or private address, or redirects to one |
 | `internal address is not allowed` | The `stickerAudio` link points to an internal or private address, or redirects to one |
 | `URL scheme is not allowed` | The `stickerAudio` link redirects to a scheme other than http/https |
-| `invalid media` | The `stickerAudio` or video file is not valid media |
+| `invalid media` | The `stickerAudio` file is not valid audio or could not be converted |
+| `audio: invalid base64` | The `stickerAudio` Base64 is malformed |
+| `Fail to convert sticker video` | The video sent in `sticker` is not valid or could not be converted. In this case the body is `{"error":"Fail to convert sticker video"}`, without the `Message was not sent to queue` prefix |
 | `Sticker with sound is not allowed for channel or status destinations` | Sticker with sound sent to a channel or status |
 
 ### 405

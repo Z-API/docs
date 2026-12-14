@@ -136,7 +136,7 @@ Se houver uma falha técnica ao baixar ou enviar o som ao WhatsApp depois da res
 
 ### Webhook
 
-No webhook de mensagem enviada, o sticker com som traz o objeto `sticker.audio` com `audioUrl`, `mimeType` (`audio/ogg; codecs=opus`) e `seconds`. Sem som, o objeto não vem. `isAnimated` é `true` para sticker animado. A estrutura é a mesma do [webhook de mensagem recebida](/webhooks/on-message-received-examples).
+No webhook de mensagem enviada, o sticker com som traz o objeto `sticker.audio` com `audioUrl`, `mimeType` (`audio/ogg; codecs=opus`) e `seconds`. Sem som, o objeto não vem. A estrutura é a mesma do [webhook de mensagem recebida](/webhooks/on-message-received-examples).
 
 <Note>
   O sticker com som é criado hoje no Android. A reprodução em outras plataformas está sujeita ao WhatsApp.
@@ -170,7 +170,9 @@ O corpo da resposta é `{"error":"Message was not sent to queue [<motivo>]"}`. M
 | `Sticker URL address is not allowed` | A URL do sticker não é http/https, aponta para endereço interno ou privado, ou redireciona para ele |
 | `internal address is not allowed` | O link do `stickerAudio` aponta para endereço interno ou privado, ou redireciona para ele |
 | `URL scheme is not allowed` | O link do `stickerAudio` redireciona para um esquema que não é http/https |
-| `invalid media` | O arquivo do `stickerAudio` ou do vídeo não é uma mídia válida |
+| `invalid media` | O arquivo do `stickerAudio` não é um áudio válido ou não pôde ser convertido |
+| `audio: invalid base64` | O Base64 do `stickerAudio` está malformado |
+| `Fail to convert sticker video` | O vídeo enviado em `sticker` não é válido ou não pôde ser convertido. Neste caso o corpo é `{"error":"Fail to convert sticker video"}`, sem o prefixo `Message was not sent to queue` |
 | `Sticker with sound is not allowed for channel or status destinations` | Sticker com som enviado para canal ou status |
 
 ### 405
