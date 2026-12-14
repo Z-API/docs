@@ -168,6 +168,9 @@ The response body is `{"error":"Message was not sent to queue [<reason>]"}`. Pos
 | `Sticker audio exceeds 1000000 bytes or 30 seconds` | The converted sound exceeds the limits |
 | `Sticker webp exceeds 1048576 bytes` | The generated WebP exceeds 1 MiB |
 | `Sticker URL address is not allowed` | The sticker URL is not http/https, points to an internal or private address, or redirects to one |
+| `internal address is not allowed` | The `stickerAudio` link points to an internal or private address, or redirects to one |
+| `URL scheme is not allowed` | The `stickerAudio` link redirects to a scheme other than http/https |
+| `invalid media` | The `stickerAudio` or video file is not valid media |
 | `Sticker with sound is not allowed for channel or status destinations` | Sticker with sound sent to a channel or status |
 
 ### 405
