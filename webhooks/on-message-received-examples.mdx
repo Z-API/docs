@@ -456,10 +456,13 @@ Todos os retornos de webhook possuem os seguintes atributos em comum:
   "type": "ReceivedCallback",
   "sticker": {
     "stickerUrl": "https://",
-    "mimeType": "image/webp"
+    "mimeType": "image/webp",
+    "emojis": "😀"
   }
 }
 ```
+
+O campo `emojis` traz o emoji associado ao sticker e só existe quando o WhatsApp o envia; sem emoji, o campo não aparece.
 </Accordion>
 
 <Accordion title="Sticker com áudio">
