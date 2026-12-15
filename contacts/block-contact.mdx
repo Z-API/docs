@@ -22,7 +22,7 @@ Este método é responsável por bloquear ou desbloquear um contato.
 ### Obrigatórios
 
 <ParamField body="phone" type="string" required>
-  Número do telefone do contato
+  Número do telefone do contato ou identificador `@lid`. Exemplos: `5544999999999` ou `123456789012345@lid`
 </ParamField>
 
 <ParamField body="action" type="string" required>
@@ -40,17 +40,53 @@ Este método é responsável por bloquear ou desbloquear um contato.
 }
 ```
 
+Para bloquear ou desbloquear por `@lid`, envie o identificador no mesmo campo:
+
+```json
+{
+  "phone": "123456789012345@lid",
+  "action": "block"
+}
+```
+
 ---
 
 ## Response
 
 ### 200
 
+O campo `value` indica se o WhatsApp aceitou a ação.
+
 ```json
 {
   "value": true
 }
 ```
+
+`true` quando o WhatsApp confirmou o bloqueio ou o desbloqueio. `false` quando a ação não foi efetivada: o WhatsApp recusou, não houve resposta ou o prazo de 10 segundos da requisição acabou. Nesse caso, tente novamente.
+
+```json
+{
+  "value": false
+}
+```
+
+### 400
+
+Retornado quando o contato não pode ser bloqueado ou desbloqueado. O motivo vem no campo `error`.
+
+```json
+{
+  "error": "Phone not exists"
+}
+```
+
+| Mensagem em `error` | Quando acontece |
+| --- | --- |
+| `Instance not initialize` | A instância não está iniciada |
+| `Phone not exists` | O número não possui WhatsApp |
+| `It is not possible to block / unblock groups!` | O `phone` é um grupo |
+| `It is not possible to block / unblock yourself` | O `phone` é o número da própria instância |
 
 ### 405
 

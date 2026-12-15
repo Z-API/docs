@@ -22,7 +22,7 @@ This method is responsible for blocking or unblocking a contact.
 ### Required
 
 <ParamField body="phone" type="string" required>
-  Contact phone number
+  Contact phone number or `@lid` identifier. Examples: `5544999999999` or `123456789012345@lid`
 </ParamField>
 
 <ParamField body="action" type="string" required>
@@ -40,17 +40,53 @@ This method is responsible for blocking or unblocking a contact.
 }
 ```
 
+To block or unblock by `@lid`, send the identifier in the same field:
+
+```json
+{
+  "phone": "123456789012345@lid",
+  "action": "block"
+}
+```
+
 ---
 
 ## Response
 
 ### 200
 
+The `value` field tells whether WhatsApp accepted the action.
+
 ```json
 {
   "value": true
 }
 ```
+
+`true` when WhatsApp confirmed the block or unblock. `false` when the action was not carried out: WhatsApp refused it, there was no answer, or the 10-second request limit ran out. In this case, try again.
+
+```json
+{
+  "value": false
+}
+```
+
+### 400
+
+Returned when the contact cannot be blocked or unblocked. The reason is in the `error` field.
+
+```json
+{
+  "error": "Phone not exists"
+}
+```
+
+| Message in `error` | When it happens |
+| --- | --- |
+| `Instance not initialize` | The instance is not initialized |
+| `Phone not exists` | The number does not have WhatsApp |
+| `It is not possible to block / unblock groups!` | The `phone` is a group |
+| `It is not possible to block / unblock yourself` | The `phone` is the instance's own number |
 
 ### 405
 
