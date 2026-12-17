@@ -13,6 +13,10 @@ Through this method, you can assign notes to a chat on the Business application.
 
 The note is only confirmed (`success: true`) after WhatsApp accepts it. Sending the same text again to the same chat also returns success.
 
+### Contact without a conversation with the instance
+
+If the contact has WhatsApp but does not yet have a conversation with the instance, `success: true` means WhatsApp accepted the note. In rare cases the phone may not show the note, and the API cannot detect this. WhatsApp Web shows the note. In that case, sending the same text again works as a new attempt: the note is sent to WhatsApp again as long as there is no conversation with the contact's phone number.
+
 ---
 
 ## Attributes

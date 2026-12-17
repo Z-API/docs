@@ -13,6 +13,10 @@ Através deste método, é possível atribuir notas a um chat no aplicativo Busi
 
 A nota só é confirmada (`success: true`) depois que o WhatsApp a aceita. Enviar o mesmo texto novamente para o mesmo chat também retorna sucesso.
 
+### Contato sem conversa com a instância
+
+Se o contato tem WhatsApp mas ainda não tem conversa com a instância, `success: true` indica que o WhatsApp aceitou a anotação. Em casos raros, o celular pode não exibir a anotação, e a API não consegue detectar isso. O WhatsApp Web exibe a anotação. Nesse caso, enviar o mesmo texto novamente funciona como uma nova tentativa: a anotação é enviada ao WhatsApp de novo enquanto não houver conversa com o telefone do contato.
+
 ---
 
 ## Atributos
