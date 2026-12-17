@@ -11,6 +11,12 @@ import Token from '/snippets/en/params/token.mdx'
 
 Through this method, you can assign notes to a chat on the Business application.
 
+The note is only confirmed (`success: true`) after WhatsApp accepts it. Sending the same text again to the same chat also returns success.
+
+### Contact without a conversation with the instance
+
+If the contact has WhatsApp but does not yet have a conversation with the instance, `success: true` means WhatsApp accepted the note. In rare cases the phone may not show the note, and the API cannot detect this. WhatsApp Web shows the note. In that case, sending the same text again works as a new attempt: the note is sent to WhatsApp again as long as there is no conversation with the contact's phone number.
+
 ---
 
 ## Attributes
@@ -22,7 +28,7 @@ Through this method, you can assign notes to a chat on the Business application.
 ### Path
 
 <ParamField path="phone" type="string" required>
-  Chat phone number
+  Chat phone number or the contact's `@lid` identifier. Examples: `5511999999999` or `123456789012345@lid`
 </ParamField>
 
 ### Required
@@ -52,6 +58,23 @@ Through this method, you can assign notes to a chat on the Business application.
   "success": true
 }
 ```
+
+### 400
+
+Returned when the note was not applied. The reason is in the `error` field.
+
+```json
+{
+  "error": "Note was not applied: Phone not exists"
+}
+```
+
+| Message in `error` | When it happens |
+| --- | --- |
+| `Note was not applied: Instance is not a business account!` | The instance is not a Business account |
+| `Note was not applied: Instance not initialize` | The instance is not initialized |
+| `Note was not applied: Phone not exists` | The number does not have WhatsApp |
+| `Note was not applied: contact LID unknown` | The contact is not yet known to the instance |
 
 ### 405
 
