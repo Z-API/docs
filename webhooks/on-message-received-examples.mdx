@@ -887,6 +887,78 @@ O objeto `audio` só existe quando o sticker tem som. `audioUrl` é a URL do áu
 ```
 </Accordion>
 
+<Accordion title="Botões interativos enviados por outras APIs">
+Mensagens com botões enviadas por outras APIs ou plataformas chegam no `interactiveMessage`. Cada item de `buttons` traz o `name` e, nos tipos abaixo, os dados do botão:
+
+| `name` | Campos |
+| --- | --- |
+| `quick_reply` | `id`, `displayText`, `disabled` |
+| `cta_url` | `displayText`, `url` |
+| `cta_call` | `displayText`, `phoneNumber` |
+| `cta_copy` | `displayText`, `copyCode` |
+
+Um campo só aparece quando vem na mensagem original. O `id` do `quick_reply` é o mesmo que volta no `interactiveResponseMessage` quando o contato toca no botão. Outros tipos de botão continuam como antes: só com o `name`, ou com os campos de pedido, pagamento ou flow já documentados.
+
+`url`, `phoneNumber` e `copyCode` são repassados como o remetente enviou, sem validação. Trate-os como dados de terceiros antes de abrir um link, ligar ou exibir o código.
+
+```json
+{
+  "isStatusReply": false,
+  "chatLid": "81896604192873@lid",
+  "connectedPhone": "554499999999",
+  "waitingMessage": false,
+  "isEdit": false,
+  "isGroup": false,
+  "isNewsletter": false,
+  "instanceId": "3C67AB641C8AA0412F6A2242B4E23AC7",
+  "messageId": "3EB04D7E7FA1356F4328C9",
+  "phone": "554499999999",
+  "fromMe": false,
+  "momment": 1708455444850,
+  "status": "RECEIVED",
+  "chatName": "name",
+  "senderPhoto": null,
+  "senderName": "554499999999",
+  "photo": null,
+  "broadcast": false,
+  "participantLid": null,
+  "forwarded": false,
+  "type": "ReceivedCallback",
+  "fromApi": false,
+  "interactiveMessage": {
+    "body": "Escolha uma opção",
+    "headerTitle": "Atendimento",
+    "footer": "rodapé",
+    "buttons": [
+      {
+        "name": "quick_reply",
+        "id": "102",
+        "displayText": "Falar com atendente",
+        "disabled": false
+      },
+      {
+        "name": "cta_url",
+        "displayText": "Ver site",
+        "url": "https://example.com"
+      },
+      {
+        "name": "cta_call",
+        "displayText": "Ligar",
+        "phoneNumber": "+554499999999"
+      },
+      {
+        "name": "cta_copy",
+        "displayText": "Copiar código",
+        "copyCode": "ABC123"
+      }
+    ]
+  }
+}
+```
+
+**Botões enviados pela Z-API.** Mensagens com botões enviadas pela Z-API (como `send-button-actions`, `send-button-list` e `send-option-list`) chegam como `hydratedTemplate`, `buttonsMessage` ou `listMessage` também quando não têm rodapé, título ou corpo. Antes, nesses casos, elas chegavam como `interactiveMessage`, e a lista sem corpo não gerava webhook.
+</Accordion>
+
 <Accordion title="Solicitação Pix com valor">
 Quando o WhatsApp envia uma cobrança Pix nativa com valor, o webhook traz o campo `pixPaymentRequest`. O `interactiveMessage` continua no mesmo retorno, com o botão `reviewAndPay`, como antes. Quem trata mensagens interativas deve olhar `pixPaymentRequest` primeiro.
 
@@ -938,6 +1010,18 @@ Quando o WhatsApp envia uma cobrança Pix nativa com valor, o webhook traz o cam
 </Accordion>
 
 <Accordion title="Carrossel">
+Os botões de cada cartão chegam em `hydratedButtons`: `urlButton`, `quickReplyButton` e, para o botão de ligação, `callButton` com `displayText` e `phoneNumber`:
+
+```json
+{
+  "index": 0,
+  "callButton": {
+    "displayText": "Fale conosco",
+    "phoneNumber": "+554499999999"
+  }
+}
+```
+
 ```json
 {
   "isStatusReply": false,
