@@ -1,7 +1,7 @@
 ---
 title: "Atualizando a assinatura"
 api: "PUT /instances/{instanceId}/token/{token}/integrator/on-demand/subscription/update"
-description: "Atualiza a assinatura de uma instância para habilitar suporte a chamadas"
+description: "Atualiza a assinatura de uma instância para ligar ou desligar as ligações"
 ---
 
 import InstanceId from '/snippets/pt/params/instance-id.mdx'
@@ -9,10 +9,10 @@ import Token from '/snippets/pt/params/token.mdx'
 
 ## Conceituação
 
-Método utilizado para atualizar a assinatura de uma instância para habilitar suporte a chamadas.
+Método utilizado para atualizar a assinatura de uma instância, ligando ou desligando as ligações (chamadas).
 
 <Warning>
-O atributo **withCalls** é obrigatório e aceita apenas o valor **true**. Não é possível realizar downgrade da assinatura (remover chamadas). Para isso, cancele a assinatura atual e contrate uma nova.
+Ao ligar ou desligar as ligações, a instância reinicia e pode migrar de máquina. Uma ligação em andamento cai, sem aviso prévio, e a instância fica alguns instantes sem conexão durante o reinício.
 </Warning>
 
 <Info>
@@ -32,16 +32,40 @@ Não é necessário enviar o **Client-Token** nessas requisições.
 ### Obrigatórios
 
 <ParamField body="withCalls" type="boolean" required>
-  Deve ser enviado como `true` para habilitar chamadas
+  Define se a instância terá ligações: `true` liga as ligações e `false` desliga as ligações.
+
+  Envie sempre um booleano JSON. Os valores `"false"` (texto) e `0` não desligam as ligações e são recusados com erro 400.
 </ParamField>
+
+<Note>
+Enviar o mesmo valor que a instância já tem não muda nada.
+</Note>
+
+---
+
+## Cobrança
+
+- Se as ligações estiveram ativas em qualquer dia do mês, o mês é cobrado com ligações, mesmo que você as desligue depois.
+- O mês só é cobrado sem ligações se elas ficarem desligadas o mês inteiro.
+- Não há limite de trocas, mas elas não mudam a cobrança do mês.
 
 ---
 
 ## Request Body
 
+**Ligar as ligações:**
+
 ```json
 {
   "withCalls": true
+}
+```
+
+**Desligar as ligações:**
+
+```json
+{
+  "withCalls": false
 }
 ```
 
@@ -50,6 +74,16 @@ Não é necessário enviar o **Client-Token** nessas requisições.
 ## Response
 
 ### 201
+
+### 400
+
+Retornado com a mensagem `withCalls is required` quando o campo `withCalls` não é enviado.
+
+Os valores `"false"` (texto) e `0` também são recusados com 400. Use o booleano `false`.
+
+### 403
+
+Retornado com a mensagem `Subscription not found` ao enviar `withCalls` como `false` para uma instância que não é on-demand, não está paga ou não pertence ao mesmo parceiro.
 
 ### 405
 

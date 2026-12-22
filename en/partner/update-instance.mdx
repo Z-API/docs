@@ -1,7 +1,7 @@
 ---
 title: "Updating the subscription"
 api: "PUT /instances/{instanceId}/token/{token}/integrator/on-demand/subscription/update"
-description: "Updates an instance subscription to enable call support"
+description: "Updates an instance subscription to turn calls on or off"
 ---
 
 import InstanceId from '/snippets/pt/params/instance-id.mdx'
@@ -9,10 +9,10 @@ import Token from '/snippets/pt/params/token.mdx'
 
 ## Overview
 
-Method used to update an instance subscription to enable call support.
+Method used to update an instance subscription, turning calls on or off.
 
 <Warning>
-The **withCalls** attribute is required and only accepts the value **true**. It is not possible to downgrade the subscription (remove calls). To do so, cancel the current subscription and contract a new one.
+When you turn calls on or off, the instance restarts and may migrate to another machine. Any call in progress drops without prior notice, and the instance is briefly disconnected during the restart.
 </Warning>
 
 <Info>
@@ -32,16 +32,40 @@ It is not necessary to send the **Client-Token** in these requests.
 ### Required
 
 <ParamField body="withCalls" type="boolean" required>
-  Must be sent as `true` to enable calls
+  Defines whether the instance has calls: `true` turns calls on and `false` turns calls off.
+
+  Always send a JSON boolean. The values `"false"` (string) and `0` do not turn calls off and are rejected with a 400 error.
 </ParamField>
+
+<Note>
+Sending the same value the instance already has changes nothing.
+</Note>
+
+---
+
+## Billing
+
+- If calls were active on any day of the month, the month is billed with calls, even if you turn them off later.
+- The month is only billed without calls if they stay off for the entire month.
+- There is no limit on how many times you can switch, but switching does not change the billing for the month.
 
 ---
 
 ## Request Body
 
+**Turn calls on:**
+
 ```json
 {
   "withCalls": true
+}
+```
+
+**Turn calls off:**
+
+```json
+{
+  "withCalls": false
 }
 ```
 
@@ -50,6 +74,16 @@ It is not necessary to send the **Client-Token** in these requests.
 ## Response
 
 ### 201
+
+### 400
+
+Returned with the message `withCalls is required` when the `withCalls` field is not sent.
+
+The values `"false"` (string) and `0` are also rejected with 400. Use the boolean `false`.
+
+### 403
+
+Returned with the message `Subscription not found` when you send `withCalls` as `false` for an instance that is not on-demand, is not paid, or does not belong to the same partner.
 
 ### 405
 
