@@ -15,15 +15,16 @@ Through message webhooks, you can track call events and identify whether the rec
 
 ## Important for Partners
 
-If you are already a partner and want to enable the calling feature on an instance, check the options below:
+If you are already a partner and want to turn the calling feature on or off on an instance, check the options below:
 
 - **Update an existing instance (already created and subscribed):**  
-  Use the instance update endpoint:  
-  [Updating the subscription](/partner/update-instance)
+  Use the instance update endpoint, with `withCalls` set to `true` to turn calls on or `false` to turn them off:  
+  [Updating the subscription](/en/partner/update-instance)  
+  Before switching, check the [billing rule](/en/partner/update-instance#billing): if calls were active on any day of the month, the month is billed with calls.
 
 - **Create a new instance with calls enabled:**  
   When creating and subscribing the instance, use the `withCalls=true` parameter as described in the documentation:  
-  [Subscribing an instance](/partner/sign-instance)
+  [Subscribing an instance](/en/partner/sign-instance)
 
 Check the next pages to understand in detail how to use the calling endpoints.
 
