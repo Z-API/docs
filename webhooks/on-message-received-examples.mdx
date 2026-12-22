@@ -897,7 +897,7 @@ Mensagens com botões enviadas por outras APIs ou plataformas chegam no `interac
 | `cta_call` | `displayText`, `phoneNumber` |
 | `cta_copy` | `displayText`, `copyCode` |
 
-Um campo só aparece quando vem na mensagem original com o tipo esperado: `disabled` como booleano e os demais como texto. O `id` do `quick_reply` é o mesmo que volta no `interactiveResponseMessage` quando o contato toca no botão. Outros tipos de botão continuam como antes: só com o `name`, ou com os campos de pedido, pagamento ou flow já documentados.
+Um campo só aparece quando vem na mensagem original com o tipo esperado: `disabled` como booleano e os demais como texto. Um `id` numérico chega convertido para texto (`5` vira `"5"`). O `id` do `quick_reply` é o mesmo que volta no `interactiveResponseMessage` quando o contato toca no botão. Outros tipos de botão continuam como antes: só com o `name`, ou com os campos de pedido, pagamento ou flow já documentados.
 
 `url`, `phoneNumber` e `copyCode` são repassados como o remetente enviou, sem validação. Trate-os como dados de terceiros antes de abrir um link, ligar ou exibir o código.
 
