@@ -897,7 +897,7 @@ Messages with buttons sent by other APIs or platforms arrive in `interactiveMess
 | `cta_call` | `displayText`, `phoneNumber` |
 | `cta_copy` | `displayText`, `copyCode` |
 
-A field only appears when it is present in the original message with the expected type: `disabled` as a boolean and the others as strings. A numeric `id` is converted to a string (`5` becomes `"5"`). The `quick_reply` `id` is the same one returned in `interactiveResponseMessage` when the contact taps the button. Other button types stay as before: only the `name`, or the order, payment or flow fields already documented.
+A field only appears when it is present in the original message with the expected type: `disabled` as a boolean and the others as strings. A numeric `id` is converted to a string (`5` becomes `"5"`); in the contact's reply, `params` carries the original JSON, with the `id` as a number. Compare both as strings. The `quick_reply` `id` is the same one returned in `interactiveResponseMessage` when the contact taps the button. Other button types stay as before: only the `name`, or the order, payment or flow fields already documented.
 
 `url`, `phoneNumber` and `copyCode` are passed through as the sender sent them, without validation. Treat them as third-party data before opening a link, calling or showing the code.
 
