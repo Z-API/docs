@@ -956,7 +956,7 @@ A field only appears when it is present in the original message with the expecte
 }
 ```
 
-**Buttons sent by Z-API.** Messages with buttons sent by Z-API (such as `send-button-actions`, `send-button-list` and `send-option-list`) arrive as `hydratedTemplate`, `buttonsMessage` or `listMessage` even when they have no footer, title or body. Before, in those cases, they arrived as `interactiveMessage`, and a list without a body produced no webhook.
+**Buttons sent by Z-API.** Messages with buttons sent by Z-API arrive in their own format even without a footer or body: `send-button-actions` as `hydratedTemplate`, `send-button-list` as `buttonsMessage` and `send-option-list` as `listMessage`. Before, `send-button-actions` without a footer or body and `send-button-list` without a body arrived as `interactiveMessage`, and `send-option-list` without a body produced no webhook. A missing title never changed the format.
 </Accordion>
 
 <Accordion title="Pix request with amount">

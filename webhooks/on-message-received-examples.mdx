@@ -956,7 +956,7 @@ Um campo só aparece quando vem na mensagem original com o tipo esperado: `disab
 }
 ```
 
-**Botões enviados pela Z-API.** Mensagens com botões enviadas pela Z-API (como `send-button-actions`, `send-button-list` e `send-option-list`) chegam como `hydratedTemplate`, `buttonsMessage` ou `listMessage` também quando não têm rodapé, título ou corpo. Antes, nesses casos, elas chegavam como `interactiveMessage`, e a lista sem corpo não gerava webhook.
+**Botões enviados pela Z-API.** Mensagens com botões enviadas pela Z-API chegam no formato próprio mesmo sem rodapé ou corpo: `send-button-actions` como `hydratedTemplate`, `send-button-list` como `buttonsMessage` e `send-option-list` como `listMessage`. Antes, o `send-button-actions` sem rodapé ou sem corpo e o `send-button-list` sem corpo chegavam como `interactiveMessage`, e o `send-option-list` sem corpo não gerava webhook. A falta de título nunca mudou o formato.
 </Accordion>
 
 <Accordion title="Solicitação Pix com valor">
