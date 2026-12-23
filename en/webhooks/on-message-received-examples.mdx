@@ -887,6 +887,78 @@ The `audio` object only exists when the sticker has sound. `audioUrl` is the aud
 ```
 </Accordion>
 
+<Accordion title="Interactive buttons sent by other APIs">
+Messages with buttons sent by other APIs or platforms arrive in `interactiveMessage`. Each item in `buttons` carries the `name` and, for the types below, the button data:
+
+| `name` | Fields |
+| --- | --- |
+| `quick_reply` | `id`, `displayText`, `disabled` |
+| `cta_url` | `displayText`, `url` |
+| `cta_call` | `displayText`, `phoneNumber` |
+| `cta_copy` | `displayText`, `copyCode` |
+
+A field only appears when it is present in the original message with the expected type: `disabled` as a boolean and the others as strings. The exception is the `id`: if it comes as a number, it is converted to a string (`5` becomes `"5"`). The `quick_reply` `id` is the one returned in the `params` of `interactiveResponseMessage` when the contact taps the button. `params` carries the original JSON, so a numeric `id` shows up there as a number (`{"id":5}`). Compare both as strings. Other button types stay as before: only the `name`, or the order, payment or flow fields already documented.
+
+`url`, `phoneNumber` and `copyCode` are passed through as the sender sent them, without validation. Treat them as third-party data before opening a link, calling or showing the code.
+
+```json
+{
+  "isStatusReply": false,
+  "chatLid": "81896604192873@lid",
+  "connectedPhone": "554499999999",
+  "waitingMessage": false,
+  "isEdit": false,
+  "isGroup": false,
+  "isNewsletter": false,
+  "instanceId": "3C67AB641C8AA0412F6A2242B4E23AC7",
+  "messageId": "3EB04D7E7FA1356F4328C9",
+  "phone": "554499999999",
+  "fromMe": false,
+  "momment": 1708455444850,
+  "status": "RECEIVED",
+  "chatName": "name",
+  "senderPhoto": null,
+  "senderName": "554499999999",
+  "photo": null,
+  "broadcast": false,
+  "participantLid": null,
+  "forwarded": false,
+  "type": "ReceivedCallback",
+  "fromApi": false,
+  "interactiveMessage": {
+    "body": "Choose an option",
+    "headerTitle": "Support",
+    "footer": "footer",
+    "buttons": [
+      {
+        "name": "quick_reply",
+        "id": "102",
+        "displayText": "Talk to an agent",
+        "disabled": false
+      },
+      {
+        "name": "cta_url",
+        "displayText": "Visit website",
+        "url": "https://example.com"
+      },
+      {
+        "name": "cta_call",
+        "displayText": "Call",
+        "phoneNumber": "+554499999999"
+      },
+      {
+        "name": "cta_copy",
+        "displayText": "Copy code",
+        "copyCode": "ABC123"
+      }
+    ]
+  }
+}
+```
+
+**Buttons sent by Z-API.** Messages with buttons sent by Z-API arrive in their own format even without a footer or body: `send-button-actions` as `hydratedTemplate`, `send-button-list` as `buttonsMessage` and `send-option-list` as `listMessage`. Before, `send-button-actions` without a footer or body and `send-button-list` without a body arrived as `interactiveMessage`, and `send-option-list` without a body produced no webhook. A missing title never changed the format.
+</Accordion>
+
 <Accordion title="Pix request with amount">
 When WhatsApp sends a native Pix charge with an amount, the webhook carries the `pixPaymentRequest` field. The `interactiveMessage` stays in the same callback, with the `reviewAndPay` button, as before. If you handle interactive messages, check `pixPaymentRequest` first.
 
@@ -938,6 +1010,18 @@ When WhatsApp sends a native Pix charge with an amount, the webhook carries the 
 </Accordion>
 
 <Accordion title="Carousel">
+Each card's buttons arrive in `hydratedButtons`: `urlButton`, `quickReplyButton` and, for the call button, `callButton` with `displayText` and `phoneNumber`:
+
+```json
+{
+  "index": 0,
+  "callButton": {
+    "displayText": "Contact us",
+    "phoneNumber": "+554499999999"
+  }
+}
+```
+
 ```json
 {
   "isStatusReply": false,
