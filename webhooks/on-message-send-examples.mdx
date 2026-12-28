@@ -39,7 +39,15 @@ Todos os retornos do webhook **Ao enviar** possuem os seguintes atributos:
 
 <ResponseField name="errorCode" type="string (enum)">
   Código identificador do erro. Presente **apenas em casos específicos de erro**.
-  Valores possíveis: `"SHADOW_BAN"`, `"GROUP_SUSPENDED"`, `"NEW_CHAT_MESSAGES_CAPPED"`, `"REACHOUT_TIMELOCKED"`, `"GROUP_STATUS_NOT_PARTICIPANT"`, `"GROUP_STATUS_ADMIN_ONLY"` e `"GROUP_STATUS_REJECTED"`
+  Valores possíveis: `"SHADOW_BAN"`, `"GROUP_SUSPENDED"`, `"NEW_CHAT_MESSAGES_CAPPED"`, `"REACHOUT_TIMELOCKED"`, `"GROUP_STATUS_NOT_PARTICIPANT"`, `"GROUP_STATUS_ADMIN_ONLY"`, `"GROUP_STATUS_REJECTED"`, `"MEDIA_DOWNLOAD_FAILED"`, `"MEDIA_INVALID_CONTENT"`, `"MEDIA_TOO_LARGE"`, `"MEDIA_BLOCKED_ADDRESS"` e `"MEDIA_SEND_FAILED"`
+</ResponseField>
+
+<ResponseField name="albumId" type="string">
+  Presente **apenas em mídias enviadas pelo [Enviar álbum](/message/send-message-album)**. Identificador do álbum
+</ResponseField>
+
+<ResponseField name="albumPosition" type="integer">
+  Presente **apenas em mídias enviadas pelo Enviar álbum**. Posição da mídia na lista `album` da requisição, começando em 1
 </ResponseField>
 
 ---
@@ -205,6 +213,50 @@ Quando ocorre um erro no envio, o retorno inclui o campo `error` com a descriç�
     O formato do arquivo de sticker não é suportado. O sticker aceita imagem, GIF e vídeo; outros formatos, como PDF, retornam este erro.
   </Accordion>
 </AccordionGroup>
+
+### Álbum
+
+Cada mídia de um [álbum](/message/send-message-album) com falha gera o próprio retorno. A falha de uma mídia não impede o envio das demais.
+
+<AccordionGroup>
+  <Accordion title="Album media could not be downloaded">
+    Não foi possível baixar a mídia pela URL informada.
+    O campo `errorCode` é enviado com o valor `"MEDIA_DOWNLOAD_FAILED"`
+
+    ```json
+    {
+      "phone": "5511999999999",
+      "messageId": "D241XXXX732339502B71",
+      "albumId": "D241XXXX732339502B68",
+      "albumPosition": 3,
+      "error": "Album media could not be downloaded",
+      "errorCode": "MEDIA_DOWNLOAD_FAILED",
+      "instanceId": "instance.id",
+      "zaapId": "A20DA9C0183A2D35A260F53F5D2B9244",
+      "momment": 1777494091684,
+      "type": "DeliveryCallback"
+    }
+    ```
+  </Accordion>
+  <Accordion title="Album media content is invalid or could not be converted">
+    O conteúdo da URL não é uma imagem ou um vídeo válido, ou não pôde ser convertido.
+    O campo `errorCode` é enviado com o valor `"MEDIA_INVALID_CONTENT"`
+  </Accordion>
+  <Accordion title="Album video is 100 MB or larger">
+    O vídeo tem 100MB ou mais.
+    O campo `errorCode` é enviado com o valor `"MEDIA_TOO_LARGE"`
+  </Accordion>
+  <Accordion title="Album media URL points to a blocked internal address">
+    A URL aponta para um endereço de rede interna, que não é permitido.
+    O campo `errorCode` é enviado com o valor `"MEDIA_BLOCKED_ADDRESS"`
+  </Accordion>
+  <Accordion title="Album media could not be sent">
+    Não foi possível enviar a mídia, mesmo após novas tentativas.
+    O campo `errorCode` é enviado com o valor `"MEDIA_SEND_FAILED"`
+  </Accordion>
+</AccordionGroup>
+
+Erros que impedem o envio do álbum inteiro, como um número inexistente, usam os mesmos `error` e `errorCode` das demais mensagens, em um retorno por mídia ainda não enviada.
 
 ### Edição e Tempo Limite de Mensagens
 

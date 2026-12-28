@@ -39,7 +39,15 @@ All **On Send** webhook responses contain the following attributes:
 
 <ResponseField name="errorCode" type="string (enum)">
   Error identifier code. Present **only in specific error cases**.
-  Possible values: `"SHADOW_BAN"`, `"GROUP_SUSPENDED"`, `"NEW_CHAT_MESSAGES_CAPPED"`, `"REACHOUT_TIMELOCKED"`, `"GROUP_STATUS_NOT_PARTICIPANT"`, `"GROUP_STATUS_ADMIN_ONLY"` and `"GROUP_STATUS_REJECTED"`
+  Possible values: `"SHADOW_BAN"`, `"GROUP_SUSPENDED"`, `"NEW_CHAT_MESSAGES_CAPPED"`, `"REACHOUT_TIMELOCKED"`, `"GROUP_STATUS_NOT_PARTICIPANT"`, `"GROUP_STATUS_ADMIN_ONLY"`, `"GROUP_STATUS_REJECTED"`, `"MEDIA_DOWNLOAD_FAILED"`, `"MEDIA_INVALID_CONTENT"`, `"MEDIA_TOO_LARGE"`, `"MEDIA_BLOCKED_ADDRESS"` and `"MEDIA_SEND_FAILED"`
+</ResponseField>
+
+<ResponseField name="albumId" type="string">
+  Present **only for media sent through [Send album](/en/message/send-message-album)**. Album identifier
+</ResponseField>
+
+<ResponseField name="albumPosition" type="integer">
+  Present **only for media sent through Send album**. Position of the media item in the request `album` list, starting at 1
 </ResponseField>
 
 ---
@@ -205,6 +213,50 @@ When an error occurs during sending, the response includes the `error` field wit
     The sticker file format is not supported. The sticker accepts image, GIF and video; other formats, such as PDF, return this error.
   </Accordion>
 </AccordionGroup>
+
+### Album
+
+Each failed media item of an [album](/en/message/send-message-album) triggers its own callback. A failure in one item does not stop the others from being sent.
+
+<AccordionGroup>
+  <Accordion title="Album media could not be downloaded">
+    The media could not be downloaded from the provided URL.
+    The `errorCode` field is sent with the value `"MEDIA_DOWNLOAD_FAILED"`
+
+    ```json
+    {
+      "phone": "5511999999999",
+      "messageId": "D241XXXX732339502B71",
+      "albumId": "D241XXXX732339502B68",
+      "albumPosition": 3,
+      "error": "Album media could not be downloaded",
+      "errorCode": "MEDIA_DOWNLOAD_FAILED",
+      "instanceId": "instance.id",
+      "zaapId": "A20DA9C0183A2D35A260F53F5D2B9244",
+      "momment": 1777494091684,
+      "type": "DeliveryCallback"
+    }
+    ```
+  </Accordion>
+  <Accordion title="Album media content is invalid or could not be converted">
+    The URL content is not a valid image or video, or it could not be converted.
+    The `errorCode` field is sent with the value `"MEDIA_INVALID_CONTENT"`
+  </Accordion>
+  <Accordion title="Album video is 100 MB or larger">
+    The video is 100MB or larger.
+    The `errorCode` field is sent with the value `"MEDIA_TOO_LARGE"`
+  </Accordion>
+  <Accordion title="Album media URL points to a blocked internal address">
+    The URL points to an internal network address, which is not allowed.
+    The `errorCode` field is sent with the value `"MEDIA_BLOCKED_ADDRESS"`
+  </Accordion>
+  <Accordion title="Album media could not be sent">
+    The media could not be sent, even after new attempts.
+    The `errorCode` field is sent with the value `"MEDIA_SEND_FAILED"`
+  </Accordion>
+</AccordionGroup>
+
+Errors that prevent the whole album from being sent, such as a phone number that does not exist, use the same `error` and `errorCode` as other messages, in one callback per media item not yet sent.
 
 ### Message Editing and Time Limits
 

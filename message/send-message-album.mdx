@@ -1,0 +1,191 @@
+---
+title: "Enviar álbum"
+api: "POST /instances/{instanceId}/token/{token}/send-album"
+description: "Envia um álbum de fotos e vídeos para um contato ou grupo no aplicativo"
+---
+import InstanceId from '/snippets/pt/params/instance-id.mdx'
+import Token from '/snippets/pt/params/token.mdx'
+
+
+## Conceituação
+
+Método responsável por enviar várias fotos e vídeos agrupados em um álbum. Você pode misturar imagens e vídeos no mesmo álbum, e o destinatário os vê na ordem em que você os enviou.
+
+- O álbum tem no mínimo 2 e no máximo **10 mídias**, que é o máximo suportado.
+- As mídias são enviadas **somente por URL** (`http` ou `https`). Base64 não é aceito.
+- O destino deve ser um **contato ou um grupo**. Canais, status e listas de transmissão não são aceitos.
+- Instâncias conectadas pela **API oficial do WhatsApp** não são suportadas.
+- A legenda só é aceita na **primeira mídia**.
+
+<Warning>
+  O álbum ocupa a fila da instância até a última mídia ser enviada. A latência das próximas mensagens da fila pode aumentar consideravelmente conforme a quantidade de mídias.
+</Warning>
+
+---
+
+## Atributos
+
+### Header
+
+<InstanceId />
+<Token />
+### Obrigatórios
+
+<ParamField body="phone" type="string" required>
+  Telefone (ou ID do grupo para casos de envio para grupos) do destinatário no formato DDI DDD NÚMERO. Ex: 551199999999
+</ParamField>
+
+<ParamField body="album" type="object[]" required>
+  Lista ordenada com as mídias do álbum (de 2 a 10).
+
+  <Expandable title="Atributos de cada item">
+    <ParamField body="image" type="string">
+      URL da imagem, com até 4096 caracteres. Cada item deve ter `image` **ou** `video`, nunca os dois.
+    </ParamField>
+
+    <ParamField body="video" type="string">
+      URL do vídeo, com até 4096 caracteres.
+    </ParamField>
+
+    <ParamField body="caption" type="string">
+      Legenda. Aceita somente no primeiro item.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### Opcionais
+
+<ParamField body="delayMessage" type="number">
+  Delay de 1 a 15 sec, aplicado uma única vez, depois da última mídia do álbum. O delay default caso não seja informado é de 1 a 3 sec. Não há delay entre as mídias.
+
+  Intervalos curtos e disparos em massa aumentam o risco de bloqueio ou banimento do número. Antes de enviar em volume, leia o [Guia de Boas Práticas](/tips/best-practices) e [Bloqueios e Banimentos](/tips/blockednumbernew).
+</ParamField>
+
+<ParamField body="delayTyping" type="number">
+  Delay de 1 a 15 sec com o status "Digitando...", aplicado uma única vez, antes do álbum. O delay default caso não seja informado é de 0.
+</ParamField>
+
+Atributos de outros envios, como `messageId`, `viewOnce` e `mentioned`, são ignorados.
+
+---
+
+## Formatos suportados
+
+| Mídia | Formatos | Observações |
+| --- | --- | --- |
+| Imagem (`image`) | JPEG, PNG, WEBP, BMP, TIFF, HEIC e AVIF | A imagem é enviada convertida em JPEG. |
+| Vídeo (`video`) | MP4 (recomendado, CODEC **H.264**) e outros formatos de vídeo | Vídeos em outros formatos são convertidos. O arquivo deve ter menos de **100MB**. |
+| GIF em `image` | GIF | **Não entra no álbum.** É enviado como mensagem separada, na posição em que está na lista. |
+| GIF em `video` | GIF | É convertido em vídeo e entra no álbum. |
+
+Áudio, documento e sticker não podem fazer parte de um álbum.
+
+<Note>
+  O GIF enviado em `image` não conta para o mínimo de 2 mídias do álbum. Se sobrar apenas uma imagem ou vídeo, todas as mídias são enviadas avulsas. Se o GIF for o primeiro item, a legenda vai com ele.
+</Note>
+
+---
+
+## Request Body
+
+```json
+{
+  "phone": "5511999999999",
+  "album": [
+    { "image": "https://exemplo.com/foto-1.jpg", "caption": "Nossa viagem" },
+    { "image": "https://exemplo.com/foto-2.png" },
+    { "video": "https://exemplo.com/video.mp4" }
+  ],
+  "delayMessage": 5,
+  "delayTyping": 3
+}
+```
+
+---
+
+## Response
+
+### 200
+
+```json
+{
+  "zaapId": "3999984263738042930CD6ECDE9VDWSA",
+  "albumId": "D241XXXX732339502B68",
+  "messageIds": [
+    "D241XXXX732339502B69",
+    "D241XXXX732339502B70",
+    "D241XXXX732339502B71"
+  ]
+}
+```
+
+| Atributo | Descrição |
+| --- | --- |
+| `zaapId` | Identificador do álbum na fila. É o mesmo para todas as mídias. |
+| `albumId` | Identificador do álbum. |
+| `messageIds` | Identificador de cada mídia, na mesma ordem da lista `album`. |
+
+A resposta 200 indica que o álbum entrou na fila. O resultado de cada mídia chega pelos webhooks.
+
+### 400
+
+A requisição inteira é recusada, e nada é enviado, quando o álbum tem menos de 2 mídias ou em um dos casos abaixo. `N` é a posição do item na lista, começando em 1.
+
+| `error` | Motivo |
+| --- | --- |
+| `Body is empty` | A requisição não tem corpo. |
+| `Album item N must have exactly one of image or video` | O item não tem `image` nem `video`, tem os dois ou não é um objeto. |
+| `Album item N image, video and caption must be text` | `image`, `video` ou `caption` não é texto. |
+| `Album item N must be an http or https URL. Base64 is not accepted in send-album: upload the file and send its URL` | A mídia foi enviada em Base64 ou sem `http`/`https`. |
+| `Album item N must be an http or https URL` | A URL usa outro protocolo ou não tem host. |
+| `Album item N URL must have at most 4096 characters` | A URL é longa demais. |
+| `Only the first album item can have a caption` | Há legenda fora do primeiro item. |
+| `Phone is empty` | O atributo `phone` não foi informado. |
+| `Album can only be sent to a contact or a group` | O destino é um canal, status ou lista de transmissão. |
+| `Album is not supported for official WhatsApp instances` | A instância usa a API oficial do WhatsApp. |
+
+### 405
+
+Neste caso certifique que esteja enviando corretamente a especificação do método, ou seja verifique se você enviou o POST ou GET conforme especificado no início deste tópico.
+
+### 415
+
+Caso você receba um erro 415, certifique de adicionar na headers da requisição o "Content-Type" do objeto que você está enviando, em sua grande maioria "application/json".
+
+---
+
+## Webhooks
+
+Cada mídia gera os próprios webhooks, com o `messageId` dela:
+
+- [Ao enviar](/webhooks/on-message-send): um `DeliveryCallback` por mídia, com `albumId` e `albumPosition`.
+- [Status da mensagem](/webhooks/on-whatsapp-message-status-changes): envio, entrega e leitura de cada mídia.
+
+O álbum em si não gera webhook.
+
+---
+
+## Falha parcial
+
+A falha em uma mídia não impede o envio das demais. A mídia com falha gera um `DeliveryCallback` com `error` e `errorCode`.
+
+| Mídias válidas | O que é enviado |
+| --- | --- |
+| 2 ou mais | O álbum, somente com as mídias válidas. |
+| 1 | A mídia avulsa, fora de um álbum. |
+| Nenhuma | Nada. |
+
+- Se o primeiro item falhar, o álbum é enviado sem legenda.
+- Erros que impedem o envio da mensagem inteira, como um número inexistente, geram um `DeliveryCallback` para cada mídia ainda não enviada.
+- Se o envio for interrompido de forma inesperada, o álbum pode ser reiniciado, e mídias já enviadas podem chegar novamente.
+
+Os códigos de erro estão nos [Exemplos de retorno de Ao enviar](/webhooks/on-message-send-examples).
+
+---
+
+## Remover o álbum da fila
+
+O álbum é um único item da fila. Use o `zaapId` para [apagar a mensagem da fila](/queue/delete-queue-id).
+
+- Antes do início do envio, o álbum inteiro é removido.
+- Durante o envio, o álbum para antes da próxima mídia. As mídias já enviadas permanecem na conversa, e as pendentes não geram `DeliveryCallback`.
