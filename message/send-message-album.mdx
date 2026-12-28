@@ -13,7 +13,7 @@ Método responsável por enviar várias fotos e vídeos agrupados em um álbum. 
 
 - O álbum tem no mínimo 2 e no máximo **10 mídias**, que é o máximo suportado.
 - As mídias são enviadas **somente por URL** (`http` ou `https`). Base64 não é aceito.
-- O destino deve ser um **contato ou um grupo**. Canais, status e listas de transmissão não são aceitos.
+- O destino deve ser um **contato ou um grupo**. Canais, status, listas de transmissão e bots não são aceitos.
 - Instâncias conectadas pela **API oficial do WhatsApp** não são suportadas.
 - A legenda só é aceita na **primeira mídia**.
 
@@ -141,7 +141,7 @@ A requisição inteira é recusada, e nada é enviado, quando o álbum tem menos
 | `Album item N URL must have at most 4096 characters` | A URL é longa demais. |
 | `Only the first album item can have a caption` | Há legenda fora do primeiro item. |
 | `Phone is empty` | O atributo `phone` não foi informado. |
-| `Album can only be sent to a contact or a group` | O destino é um canal, status ou lista de transmissão. |
+| `Album can only be sent to a contact or a group` | O destino é um canal, status, lista de transmissão ou bot. |
 | `Album is not supported for official WhatsApp instances` | A instância usa a API oficial do WhatsApp. |
 
 ### 405

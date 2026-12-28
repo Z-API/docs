@@ -13,7 +13,7 @@ Method responsible for sending several photos and videos grouped in an album. Yo
 
 - An album has at least 2 and at most **10 media items**, which is the supported maximum.
 - Media is sent **by URL only** (`http` or `https`). Base64 is not accepted.
-- The recipient must be a **contact or a group**. Channels, status and broadcast lists are not accepted.
+- The recipient must be a **contact or a group**. Channels, status, broadcast lists and bots are not accepted.
 - Instances connected through the **official WhatsApp API** are not supported.
 - A caption is only accepted on the **first media item**.
 
@@ -141,7 +141,7 @@ The whole request is refused, and nothing is sent, when the album has fewer than
 | `Album item N URL must have at most 4096 characters` | The URL is too long. |
 | `Only the first album item can have a caption` | There is a caption outside the first item. |
 | `Phone is empty` | The `phone` attribute was not provided. |
-| `Album can only be sent to a contact or a group` | The recipient is a channel, status or broadcast list. |
+| `Album can only be sent to a contact or a group` | The recipient is a channel, status, broadcast list or bot. |
 | `Album is not supported for official WhatsApp instances` | The instance uses the official WhatsApp API. |
 
 ### 405
