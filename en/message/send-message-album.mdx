@@ -73,7 +73,7 @@ Attributes from other send methods, such as `messageId`, `viewOnce` and `mention
 
 | Media | Formats | Notes |
 | --- | --- | --- |
-| Image (`image`) | JPEG, PNG, WEBP, BMP, TIFF, HEIC and AVIF | The image is converted to JPEG before sending. |
+| Image (`image`) | JPEG, PNG, WEBP, BMP, TIFF, HEIC and AVIF | The image is converted to JPEG before sending. SVG is also accepted, as long as the URL responds with an SVG `Content-Type`. Animated WEBP is rejected (`MEDIA_INVALID_CONTENT`). |
 | Video (`video`) | MP4 (recommended, **H.264** codec) and other video formats | Videos in other formats are converted. The file must be smaller than **100MB**. |
 | GIF in `image` | GIF | **Not part of the album.** It is sent as a separate message, at its position in the list. |
 | GIF in `video` | GIF | It is converted to video and is part of the album. |

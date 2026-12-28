@@ -73,7 +73,7 @@ Atributos de outros envios, como `messageId`, `viewOnce` e `mentioned`, são ign
 
 | Mídia | Formatos | Observações |
 | --- | --- | --- |
-| Imagem (`image`) | JPEG, PNG, WEBP, BMP, TIFF, HEIC e AVIF | A imagem é enviada convertida em JPEG. |
+| Imagem (`image`) | JPEG, PNG, WEBP, BMP, TIFF, HEIC e AVIF | A imagem é enviada convertida em JPEG. SVG também é aceito, desde que a URL responda com `Content-Type` de SVG. WEBP animado é recusado (`MEDIA_INVALID_CONTENT`). |
 | Vídeo (`video`) | MP4 (recomendado, CODEC **H.264**) e outros formatos de vídeo | Vídeos em outros formatos são convertidos. O arquivo deve ter menos de **100MB**. |
 | GIF em `image` | GIF | **Não entra no álbum.** É enviado como mensagem separada, na posição em que está na lista. |
 | GIF em `video` | GIF | É convertido em vídeo e entra no álbum. |
