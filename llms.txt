@@ -106,6 +106,7 @@ Servidor: `https://api.z-api.io`. As rotas de instância seguem `/instances/{{in
 - [Enviar áudio](https://developer.z-api.io/message/send-message-audio.md): Envia um áudio para um contato ou grupo no aplicativo `POST /instances/{instanceId}/token/{token}/send-audio`
 - [Enviar vídeo](https://developer.z-api.io/message/send-message-video.md): Envia um vídeo para um contato ou grupo no aplicativo `POST /instances/{instanceId}/token/{token}/send-video`
 - [Enviar PTV](https://developer.z-api.io/message/send-message-ptv.md): Envia um vídeo circular (PTV) para um contato ou grupo no aplicativo `POST /instances/{instanceId}/token/{token}/send-ptv`
+- [Enviar álbum](https://developer.z-api.io/message/send-message-album.md): Envia um álbum de fotos e vídeos para um contato ou grupo no aplicativo `POST /instances/{instanceId}/token/{token}/send-album`
 - [Enviar documento](https://developer.z-api.io/message/send-message-document.md): Envia um documento para um contato ou grupo no aplicativo `POST /instances/{instanceId}/token/{token}/send-document/{extension}`
 - [Enviar link](https://developer.z-api.io/message/send-message-link.md): Envia um link com preview para um contato ou grupo no aplicativo `POST /instances/{instanceId}/token/{token}/send-link`
 - [Enviar localização](https://developer.z-api.io/message/send-message-location.md): Envia uma localização fixa para um contato ou grupo no aplicativo `POST /instances/{instanceId}/token/{token}/send-location`

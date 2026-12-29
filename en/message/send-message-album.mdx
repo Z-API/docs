@@ -1,0 +1,191 @@
+---
+title: "Send album"
+api: "POST /instances/{instanceId}/token/{token}/send-album"
+description: "Send an album of photos and videos to a contact or group on the application"
+---
+import InstanceId from '/snippets/en/params/instance-id.mdx'
+import Token from '/snippets/en/params/token.mdx'
+
+
+## Overview
+
+Method responsible for sending several photos and videos grouped in an album. You can mix images and videos in the same album, and the recipient sees them in the order you sent them.
+
+- An album has at least 2 and at most **10 media items**, which is the supported maximum.
+- Media is sent **by URL only** (`http` or `https`). Base64 is not accepted.
+- The recipient must be a **contact or a group**. Channels, status, broadcast lists and bots are not accepted.
+- Instances connected through the **official WhatsApp API** are not supported.
+- A caption is only accepted on the **first media item**.
+
+<Warning>
+  The album holds the instance queue until its last media item is sent. The latency of the next queued messages can increase considerably with the number of media items.
+</Warning>
+
+---
+
+## Attributes
+
+### Header
+
+<InstanceId />
+<Token />
+### Required
+
+<ParamField body="phone" type="string" required>
+  Recipient's phone number (or group ID for group messages) in DDI DDD NUMBER format. E.g.: 551199999999
+</ParamField>
+
+<ParamField body="album" type="object[]" required>
+  Ordered list with the album media (2 to 10 items).
+
+  <Expandable title="Attributes of each item">
+    <ParamField body="image" type="string">
+      Image URL, up to 4096 characters. Each item must have `image` **or** `video`, never both.
+    </ParamField>
+
+    <ParamField body="video" type="string">
+      Video URL, up to 4096 characters.
+    </ParamField>
+
+    <ParamField body="caption" type="string">
+      Caption. Accepted on the first item only. Longer than 1024 characters, it is truncated.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### Optional
+
+<ParamField body="delayMessage" type="number">
+  Delay from 1 to 15 sec, applied once, after the last media item of the album. The default delay if not provided is 1 to 3 sec. There is no delay between media items.
+
+  Short intervals and bulk sending increase the risk of the number being blocked or banned. Before sending at volume, read the [Best Practices Guide](/en/tips/best-practices) and [Blocks and Bans](/en/tips/blockednumbernew).
+</ParamField>
+
+<ParamField body="delayTyping" type="number">
+  Delay from 1 to 15 sec showing the "Typing..." status, applied once, before the album. Default: 0.
+</ParamField>
+
+Attributes from other send methods, such as `messageId`, `viewOnce` and `mentioned`, are ignored.
+
+---
+
+## Supported formats
+
+| Media | Formats | Notes |
+| --- | --- | --- |
+| Image (`image`) | JPEG, PNG, WEBP, BMP, TIFF, HEIC and AVIF | The image is converted to JPEG before sending. SVG is also accepted, as long as the URL responds with an SVG `Content-Type`. Animated WEBP is rejected (`MEDIA_INVALID_CONTENT`). |
+| Video (`video`) | MP4 (recommended, **H.264** codec) and other video formats | Videos in other formats are converted. The file must be smaller than **100MB**. |
+| GIF in `image` | GIF | **Not part of the album.** It is sent as a separate message, at its position in the list. |
+| GIF in `video` | GIF | It is converted to video and is part of the album. |
+
+Audio, documents and stickers cannot be part of an album.
+
+<Note>
+  A GIF sent in `image` does not count towards the 2-item minimum of the album. If only one image or video remains, all media items are sent separately. If the GIF is the first item, the caption goes with it.
+</Note>
+
+---
+
+## Request Body
+
+```json
+{
+  "phone": "5511999999999",
+  "album": [
+    { "image": "https://example.com/photo-1.jpg", "caption": "Our trip" },
+    { "image": "https://example.com/photo-2.png" },
+    { "video": "https://example.com/video.mp4" }
+  ],
+  "delayMessage": 5,
+  "delayTyping": 3
+}
+```
+
+---
+
+## Response
+
+### 200
+
+```json
+{
+  "zaapId": "3999984263738042930CD6ECDE9VDWSA",
+  "albumId": "D241XXXX732339502B68",
+  "messageIds": [
+    "D241XXXX732339502B69",
+    "D241XXXX732339502B70",
+    "D241XXXX732339502B71"
+  ]
+}
+```
+
+| Attribute | Description |
+| --- | --- |
+| `zaapId` | Album identifier in the queue. It is the same for all media items. |
+| `albumId` | Album identifier. |
+| `messageIds` | Identifier of each media item, in the same order as the `album` list. |
+
+A 200 response means the album entered the queue. The result of each media item arrives through webhooks.
+
+### 400
+
+The whole request is refused, and nothing is sent, when the album has fewer than 2 media items or in one of the cases below. `N` is the item position in the list, starting at 1.
+
+| `error` | Reason |
+| --- | --- |
+| `Body is empty` | The request has no body. |
+| `Album item N must have exactly one of image or video` | The item has neither `image` nor `video`, has both or is not an object. |
+| `Album item N image, video and caption must be text` | `image`, `video` or `caption` is not a string. |
+| `Album item N must be an http or https URL. Base64 is not accepted in send-album: upload the file and send its URL` | The media was sent as Base64 or without `http`/`https`. |
+| `Album item N must be an http or https URL` | The URL uses another protocol or has no host. |
+| `Album item N URL must have at most 4096 characters` | The URL is too long. |
+| `Only the first album item can have a caption` | There is a caption outside the first item. |
+| `Phone is empty` | The `phone` attribute was not provided. |
+| `Album can only be sent to a contact or a group` | The recipient is a channel, status, broadcast list or bot. |
+| `Album is not supported for official WhatsApp instances` | The instance uses the official WhatsApp API. |
+
+### 405
+
+Make sure you are correctly sending the method specification, that is, verify that you sent POST or GET as specified at the beginning of this topic.
+
+### 415
+
+If you receive a 415 error, make sure to add the "Content-Type" header to your request, which in most cases is "application/json".
+
+---
+
+## Webhooks
+
+Each media item triggers its own webhooks, with its own `messageId`:
+
+- [On send](/en/webhooks/on-message-send): one `DeliveryCallback` per media item, with `albumId` and `albumPosition`.
+- [Message status](/en/webhooks/on-whatsapp-message-status-changes): sent, delivered and read status of each media item.
+
+The album itself triggers no webhook.
+
+---
+
+## Partial failure
+
+A failure in one media item does not stop the others from being sent. The failed item triggers a `DeliveryCallback` with `error` and `errorCode`.
+
+| Valid media items | What is sent |
+| --- | --- |
+| 2 or more | The album, with the valid items only. |
+| 1 | The media item on its own, outside an album. |
+| None | Nothing. |
+
+- If the first item fails, the album is sent without a caption.
+- Errors that prevent the whole message from being sent, such as a phone number that does not exist, trigger one `DeliveryCallback` for each media item not yet sent.
+- If the sending is unexpectedly interrupted, the album may restart, and media items already sent may arrive again.
+
+Error codes are listed in [On Send callback examples](/en/webhooks/on-message-send-examples).
+
+---
+
+## Remove the album from the queue
+
+The album is a single queue item. Use the `zaapId` to [delete the message from the queue](/en/queue/delete-queue-id).
+
+- Before sending starts, the whole album is removed.
+- While it is being sent, the album stops before the next media item. Items already sent remain in the chat, and pending ones trigger no `DeliveryCallback`.

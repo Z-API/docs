@@ -71,11 +71,34 @@ O Z-API não aceita webhooks que não sejam **HTTPS**.
   Presente **apenas em casos de erro**. Contém a descrição do erro ocorrido no envio da mensagem. Confira a lista completa de erros possíveis nos [Exemplos de retorno de Ao enviar](/webhooks/on-message-send-examples)
 </ResponseField>
 
+<ResponseField name="albumId" type="string">
+  Presente **apenas em mídias enviadas pelo [Enviar álbum](/message/send-message-album)**. Identificador do álbum
+</ResponseField>
+
+<ResponseField name="albumPosition" type="integer">
+  Presente **apenas em mídias enviadas pelo Enviar álbum**. Posição da mídia na lista `album` da requisição, começando em 1
+</ResponseField>
+
 ```json
 {
   "phone": "554499999999",
   "zaapId": "A20DA9C0183A2D35A260F53F5D2B9244",
   "messageId": "A20DA9C0183A2D35A260F53F5D2B9244",
+  "instanceId": "instance.id",
+  "momment": 1777494009341,
+  "type": "DeliveryCallback"
+}
+```
+
+No envio de álbum, você recebe um retorno por mídia, cada um com o próprio `messageId`:
+
+```json
+{
+  "phone": "554499999999",
+  "zaapId": "A20DA9C0183A2D35A260F53F5D2B9244",
+  "messageId": "D241XXXX732339502B69",
+  "albumId": "D241XXXX732339502B68",
+  "albumPosition": 1,
   "instanceId": "instance.id",
   "momment": 1777494009341,
   "type": "DeliveryCallback"
