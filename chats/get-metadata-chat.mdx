@@ -22,7 +22,7 @@ Este método é responsável por retornar as informações do metadata de um cha
 ### Path
 
 <ParamField path="phone" type="string" required>
-  Telefone do contato no formato DDI DDD NÚMERO. Ex: 551199999999
+  Telefone do contato no formato DDI DDD NÚMERO, ou ID do grupo com `-group`. Ex: 551199999999 ou 120363019502650977-group
 </ParamField>
 
 ---
@@ -52,7 +52,9 @@ Este método é responsável por retornar as informações do metadata de um cha
 </ResponseField>
 
 <ResponseField name="profileThumbnail" type="string">
-  URL da foto do chat (apagada após 48h pelo aplicativo)
+  Link da foto do chat, ou `null` se não foi possível obter a foto.
+
+  O link expira em 48 horas. Se você salvou um link e ele parou de abrir, use [Pegar imagem do contato](/contacts/get-profile-picture) para receber um link novo.
 </ResponseField>
 
 <ResponseField name="isGroupAnnouncement" type="boolean">

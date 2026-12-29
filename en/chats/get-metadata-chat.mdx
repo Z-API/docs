@@ -22,7 +22,7 @@ This method is responsible for returning a chat's metadata information.
 ### Path
 
 <ParamField path="phone" type="string" required>
-  Contact phone number in DDI DDD NUMBER format. E.g.: 551199999999
+  Contact phone number in DDI DDD NUMBER format, or group ID with `-group`. E.g.: 551199999999 or 120363019502650977-group
 </ParamField>
 
 ---
@@ -52,7 +52,9 @@ This method is responsible for returning a chat's metadata information.
 </ResponseField>
 
 <ResponseField name="profileThumbnail" type="string">
-  Chat photo URL (deleted after 48h by the application)
+  Chat photo link, or `null` if the photo could not be retrieved.
+
+  The link expires in 48 hours. If you saved a link and it no longer opens, use [Get contact picture](/en/contacts/get-profile-picture) to get a new one.
 </ResponseField>
 
 <ResponseField name="isGroupAnnouncement" type="boolean">
