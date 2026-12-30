@@ -65,7 +65,7 @@ The photo link expires in **48 hours**. If you saved a link and it no longer ope
 | Response | Reason | What to do |
 |----------|--------|------------|
 | `errorMessage: "item-not-found"` | The group has no photo, or the photo was removed | Treat it as a group without a photo |
-| `errorMessage: "not-authorized"` | The connected number is not in the group | Add the number to the group and try again |
+| `errorMessage: "not-authorized"` | The connected number is not in the group | Add the number to the group and try again. The previous response may still appear for up to 2 minutes |
 | `link: "null"`, without `errorMessage` | The request to WhatsApp failed at that moment | Try again |
 
 #### Different responses between instances

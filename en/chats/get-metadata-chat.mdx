@@ -55,6 +55,8 @@ This method is responsible for returning a chat's metadata information.
   Chat photo link, or `null` if the photo could not be retrieved.
 
   The link expires in 48 hours. If you saved a link and it no longer opens, use [Get contact picture](/en/contacts/get-profile-picture) to get a new one.
+
+  When a group photo changes, this field is usually updated right away. In rare cases, it may show the previous photo for up to 1 hour and 10 minutes.
 </ResponseField>
 
 <ResponseField name="isGroupAnnouncement" type="boolean">
