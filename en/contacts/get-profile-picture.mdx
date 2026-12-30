@@ -1,7 +1,7 @@
 ---
 title: "Get contact picture"
 api: "GET /instances/{instanceId}/token/{token}/profile-picture"
-description: "Returns the updated contact profile picture URL"
+description: "Returns the updated contact or group picture URL"
 ---
 import InstanceId from '/snippets/en/params/instance-id.mdx'
 import Token from '/snippets/en/params/token.mdx'
@@ -9,10 +9,10 @@ import Token from '/snippets/en/params/token.mdx'
 
 ## Overview
 
-This method is responsible for returning the URL with the updated contact image.
+This method is responsible for returning the URL with the updated contact or group image.
 
 <Info>
-The contact image obtained via get-contacts is only available for **48 hours** before the application deletes the link. To get the updated image, use this method.
+The photo link expires in **48 hours**. If you saved a link and it no longer opens, call this method again to get a new one.
 </Info>
 
 ---
@@ -26,7 +26,7 @@ The contact image obtained via get-contacts is only available for **48 hours** b
 ### Query Parameters
 
 <ParamField query="phone" type="string" required>
-  Contact phone number in DDI DDD NUMBER format. E.g.: 551199999999
+  Contact phone number in DDI DDD NUMBER format, or group ID. E.g.: 551199999999 or 120363019502650977-group
 </ParamField>
 
 ---
@@ -36,14 +36,46 @@ The contact image obtained via get-contacts is only available for **48 hours** b
 ### 200
 
 <ResponseField name="link" type="string">
-  URL with contact photo
+  URL with the contact or group photo. When there is no photo to return, the value is the text `"null"`
 </ResponseField>
+
+<ResponseField name="errorMessage" type="string">
+  Why the photo was not returned: `item-not-found` or `not-authorized`. Only present when the reason is known
+</ResponseField>
+
+**Photo found**
 
 ```json
 {
   "link": "https://..."
 }
 ```
+
+**Photo not returned**
+
+```json
+{
+  "link": "null",
+  "errorMessage": "item-not-found"
+}
+```
+
+#### When the group photo is not returned
+
+| Response | Reason | What to do |
+|----------|--------|------------|
+| `errorMessage: "item-not-found"` | The group has no photo, or the photo was removed | Treat it as a group without a photo |
+| `errorMessage: "not-authorized"` | The connected number is not in the group | Add the number to the group and try again. The previous response may still appear for up to 2 minutes |
+| `link: "null"`, without `errorMessage` | The request to WhatsApp failed at that moment | Try again |
+
+#### Different responses between instances
+
+Each instance requests the photo with its own number and keeps the response for a while. This means two instances can get different responses for the same group:
+
+| Situation | What the instance gets |
+|-----------|------------------------|
+| The number left the group but had already requested the photo | The previous URL, for up to 1 hour. After that, `not-authorized` |
+| The group photo changed recently | The previous response, usually for up to 2 minutes and, in rare cases, for up to 1 hour |
 
 ### 405
 
